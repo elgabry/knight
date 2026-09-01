@@ -1,0 +1,111 @@
+# venvs / build / caches
+.venv/
+venv/
+venvs/
+env/
+ENV/
+py311/
+miniforge3/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+sdist/
+wheels/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.tox/
+.coverage
+htmlcov/
+node_modules/
+# secrets / credentials
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+credentials*
+*service-account*
+*secret*
+.netrc
+.streamlit/secrets.toml
+# databases
+*.db
+*.sqlite
+*.sqlite3
+# scientific / geospatial data
+*.tif
+*.tiff
+*.nc
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.mat
+*.grd
+*.img
+*.hdr
+*.dem
+*.las
+*.laz
+*.hyspex
+# seismic
+*.mseed
+*.miniseed
+*.sac
+*.segy
+*.sgy
+*.trc
+# geo vectors
+*.shp
+*.shx
+*.dbf
+*.prj
+*.gpkg
+*.geojson
+# tabular / office
+*.csv
+*.parquet
+*.pkl
+*.xlsx
+*.xls
+*.docx
+# media
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.BMP
+*.pdf
+*.wav
+# archives
+*.zip
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.7z
+# binaries / misc
+*.bin
+*.dat
+*.raw
+*.EOF
+*.vrt
+*.so
+*.log
+# editors / os / local agent config
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+# project-specific data/output dirs
+shoreline/outputs/
