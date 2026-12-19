@@ -31,7 +31,7 @@ August 2026, and most of phase 1's data layer exists.
 
 **Live problem to fix first:** Manzala daily production has been blocked since 2026-12-07
 (the 03:25 basin update holds the shared lock past 06:00; the basin run also fails daily on a
-GERD SAR timeout; the GEE project `gerd-498707` hit its non-commercial quota today). Newest
+GERD SAR timeout; the Nile GEE project hit its non-commercial quota today). Newest
 Manzala data is from 2026-12-06.
 
 ## 2. How the spec maps onto the real structure
@@ -112,7 +112,7 @@ story maps; optional Bardawil.
 3. **Refactor:** OK to make `core/lakes` + `core/analytics/lakes` take a DB path and lake id
    instead of assuming Manzala (old imports kept working, HAPI tests run before/after)?
 4. **Port/subdomain** and public vs login viewing (spec Q1). Proposed :8010 locally.
-5. **GEE project** for KNIGHT (separate from `gerd-498707`?) and a Copernicus Marine account.
+5. **GEE project** for KNIGHT (separate from the Nile project?) and a Copernicus Marine account.
 6. Spec open questions 2–6 (logos/colours, Arabic name, Bardawil, Damietta contact, HAPI credit).
 7. **Reference points** for classification accuracy: will the Damietta team or NRIAG label them, or
    should I build a labelling tool for you to label from high-res imagery? (No synthetic points.)
