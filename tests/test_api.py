@@ -42,3 +42,11 @@ def test_unknown_lake_and_series_are_404(client):
 def test_about_names_pinned_engine(client):
     about = client.get("/api/about", headers=AUTH).json()
     assert about["engine"] == "HAPI" and len(about["engine_commit"]) == 40
+
+
+def test_compact_series_drops_scene_lists(client):
+    full = client.get("/api/lakes/manzala/timeseries?variable=ndci", headers=AUTH).json()
+    compact = client.get("/api/lakes/manzala/timeseries?variable=ndci&compact=true", headers=AUTH).json()
+    assert len(compact["series"]) == len(full["series"])
+    assert "source_scene_ids_json" not in compact["series"][-1]
+    assert compact["series"][-1]["value"] == full["series"][-1]["value"]

@@ -234,7 +234,7 @@ function setupMap() {
     center: [32.02, 31.25], zoom: 9.6, attributionControl: { compact: true },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  map.on("load", () => {
+  map.once("style.load", () => {
     if (manifest.boundary) {
       map.addSource("boundary", { type: "geojson", data: "maps/" + manifest.boundary.file });
       map.addLayer({ id: "boundary", type: "line", source: "boundary", paint: { "line-color": "#10242b", "line-width": 1.4, "line-dasharray": [3, 2] } });
@@ -258,18 +258,7 @@ function populateMonths() {
   if (months.some((m) => m.month === cur)) $("month").value = cur;
   else if (full.length) $("month").value = full[full.length - 1].month;
 }
-function updateOverlay() {
-  if (!map || !mapReady) return;
-  const layer = manifest.layers[$("layer").value];
-  const entry = layer.months.find((m) => m.month === $("month").value);
-  if (map.getLayer("overlay")) map.removeLayer("overlay");
-  if (map.getSource("overlay")) map.removeSource("overlay");
-  if (entry) {
-    map.addSource("overlay", { type: "image", url: "maps/" + entry.file, coordinates: entry.corners });
-    map.addLayer({ id: "overlay", type: "raster", source: "overlay", paint: { "raster-opacity": $("opacity").value / 100, "raster-resampling": "nearest" } },
-      map.getLayer("boundary") ? "boundary" : undefined);
-  }
-  if (map.getLayer("boundary")) map.setLayoutProperty("boundary", "visibility", $("outline").checked ? "visible" : "none");
+function renderLegend(layer, entry) {
   let legend = "";
   if (layer.kind === "continuous") {
     legend = `<span>${fmt(layer.vmin, 3)}</span><span class="ramp" style="background:${rampCss(layer.palette)}"></span><span>${fmt(layer.vmax, 3)}</span><span>${layer.unit}</span>`;
@@ -277,7 +266,35 @@ function updateOverlay() {
     legend = `<span><span class="swatch" style="background:${layer.colour}"></span> ${t().layers[$("layer").value]}</span>`;
   }
   $("legend").innerHTML = legend;
-  $("mapmeta").textContent = entry ? `${t().source}: ${entry.source_dataset} · ${t().version}: ${entry.processing_version} · ${t().valid_px}: ${fmt(100 * (entry.valid_fraction ?? 0), 0)}% · ${entry.status}` : "";
+  $("mapmeta").textContent = entry ? `${t().source}: ${SOURCES[entry.source_dataset] || entry.source_dataset} · ${t().version}: ${entry.processing_version} · ${t().valid_px}: ${fmt(100 * (entry.valid_fraction ?? 0), 0)}% · ${entry.status}` : "";
+}
+// Overlays are fetched here and handed to MapLibre as blob URLs: its own image
+// queue waits behind basemap tiles and was taking 20 s+ on the live server.
+const blobs = new Map();
+let overlayToken = 0;
+function overlayUrl(file) {
+  if (!blobs.has(file)) blobs.set(file, fetch("maps/" + file).then((r) => {
+    if (!r.ok) throw new Error(String(r.status)); return r.blob(); }).then((b) => URL.createObjectURL(b)));
+  return blobs.get(file);
+}
+async function updateOverlay() {
+  if (!manifest) return;
+  const layer = manifest.layers[$("layer").value];
+  const entry = layer.months.find((m) => m.month === $("month").value);
+  renderLegend(layer, entry);
+  if (!map || !mapReady) return;
+  const token = ++overlayToken;
+  let url = null;
+  if (entry) { try { url = await overlayUrl(entry.file); } catch (err) { url = null; } }
+  if (token !== overlayToken) return;  // a newer selection superseded this one
+  if (map.getLayer("overlay")) map.removeLayer("overlay");
+  if (map.getSource("overlay")) map.removeSource("overlay");
+  if (entry && url) {
+    map.addSource("overlay", { type: "image", url, coordinates: entry.corners });
+    map.addLayer({ id: "overlay", type: "raster", source: "overlay", paint: { "raster-opacity": $("opacity").value / 100, "raster-resampling": "nearest" } },
+      map.getLayer("boundary") ? "boundary" : undefined);
+  }
+  if (map.getLayer("boundary")) map.setLayoutProperty("boundary", "visibility", $("outline").checked ? "visible" : "none");
 }
 ["layer"].forEach((id) => $(id).addEventListener("change", () => { populateMonths(); updateOverlay(); }));
 ["month", "outline"].forEach((id) => $(id).addEventListener("change", updateOverlay));
@@ -389,7 +406,7 @@ function render() {
     summary = s; manifest = m;
     $("engine").textContent = `${t().engine} @ ${about.engine_commit.slice(0, 7)}`;
     populateLayerControls(); setupMap(); renderKpis();
-    await Promise.all(CHART_VARS.map(async (v) => { series[v] = await getJSON(`api/lakes/manzala/timeseries?variable=${v}`); }));
+    await Promise.all(CHART_VARS.map(async (v) => { series[v] = await getJSON(`api/lakes/manzala/timeseries?variable=${v}&compact=true`); }));
     renderCharts(); renderKpis();
   } catch (err) {
     $("kpis").innerHTML = `<div class="kpi">${t().unavailable}: ${err.message}</div>`;

@@ -129,9 +129,18 @@ def lake_summary(lake_id: str) -> dict:
     return service().summary(_lake(lake_id).lake_id)
 
 
+COMPACT_FIELDS = ("observation_time", "value", "unit", "valid_fraction", "quality_state", "period_status",
+                  "source_dataset", "processing_version", "native_variable", "is_gap")
+
+
 @app.get("/api/lakes/{lake_id}/timeseries")
-def lake_timeseries(lake_id: str, variable: str = Query(...), zone: str = "WHOLE_LAKE") -> dict:
-    return service().timeseries(_lake(lake_id).lake_id, _series(variable), zone)
+def lake_timeseries(lake_id: str, variable: str = Query(...), zone: str = "WHOLE_LAKE",
+                    compact: bool = False) -> dict:
+    """``compact=true`` keeps only the fields the dashboard draws (no scene lists)."""
+    payload = service().timeseries(_lake(lake_id).lake_id, _series(variable), zone)
+    if compact:
+        payload["series"] = [{k: row.get(k) for k in COMPACT_FIELDS if k in row} for row in payload["series"]]
+    return payload
 
 
 @app.get("/api/lakes/{lake_id}/comparisons")
