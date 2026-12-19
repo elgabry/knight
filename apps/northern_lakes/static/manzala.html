@@ -253,8 +253,10 @@ function populateLayerControls() {
 function populateMonths() {
   const months = manifest.layers[$("layer").value].months;
   const cur = $("month").value;
-  $("month").innerHTML = months.map((m) => `<option value="${m.month}">${monthLabel(m.month)}</option>`).reverse().join("");
+  $("month").innerHTML = months.map((m) => `<option value="${m.month}">${monthLabel(m.month)}${(m.valid_fraction ?? 0) < COVER ? " · " + fmt(100 * (m.valid_fraction ?? 0), 0) + "%" : ""}</option>`).reverse().join("");
+  const full = months.filter((m) => (m.valid_fraction ?? 0) >= COVER);
   if (months.some((m) => m.month === cur)) $("month").value = cur;
+  else if (full.length) $("month").value = full[full.length - 1].month;
 }
 function updateOverlay() {
   if (!map || !mapReady) return;

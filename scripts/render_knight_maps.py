@@ -133,7 +133,8 @@ def main() -> int:
         image, corners = render(asset["asset_uri"], spec, args.max_width)
         target = OUT / args.lake / asset["layer_id"] / f"{month}.png"
         target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, optimize=True)
+        # 256-colour palette PNG (alpha kept): ~5x smaller, visually identical at web zoom.
+        image.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(target, optimize=True)
         layer = manifest["layers"].setdefault(asset["layer_id"], {
             **{k: v for k, v in spec.items() if k != "gamma"}, "months": []})
         layer["months"].append({
@@ -151,7 +152,11 @@ def main() -> int:
         import geopandas as gpd
 
         gpkg = ROOT / "data" / "lakes" / args.lake / "boundaries" / Path(boundary["path"]).name
+        # Display copy only: simplified to ~5 m; the governed boundary is unchanged.
         frame = gpd.read_file(gpkg).to_crs("EPSG:4326")
+        import shapely
+
+        frame["geometry"] = shapely.set_precision(frame.geometry.simplify(0.00005, preserve_topology=True).values, 1e-5)
         (OUT / args.lake / "boundary.geojson").write_text(frame.to_json(), encoding="utf-8")
         manifest["boundary"] = {"file": f"{args.lake}/boundary.geojson", "role": boundary["geometry_role"],
                                 "version": boundary["source_version"], "area_km2": boundary["area_km2"]}
