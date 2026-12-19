@@ -1,0 +1,11 @@
+# Inside the existing `hapi.africa-admir.org { ... }` site block on the HAPI VPS.
+# KNIGHT is its own service; everything else keeps going to HAPI.
+hapi.africa-admir.org {
+	redir /knight /knight/ 308
+	handle_path /knight/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

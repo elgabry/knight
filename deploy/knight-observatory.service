@@ -1,0 +1,23 @@
+[Unit]
+Description=KNIGHT Egypt Northern Lakes Observatory (served at /knight behind Caddy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=knight
+Group=knight
+WorkingDirectory=/opt/knight
+# KNIGHT_PASSWORD (and optional KNIGHT_ADMIN_PASSWORD) -- never in the repo
+EnvironmentFile=/etc/knight/knight.env
+ExecStart=/opt/knight/venv/bin/uvicorn apps.northern_lakes.app:app --host 127.0.0.1 --port 8090 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/opt/knight
+
+[Install]
+WantedBy=multi-user.target
