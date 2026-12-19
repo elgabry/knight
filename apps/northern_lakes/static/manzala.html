@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lake Manzala · KNIGHT Northern Lakes Observatory</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root {
+    --ink: #10242b; --muted: #4f646b; --lagoon: #0e6e74; --lagoon-deep: #0a4f55;
+    --sand: #f4efe4; --paper: #fbf9f4; --line: #dcd5c6; --grid: #ebe6da; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Segoe UI", "Noto Sans", "Noto Sans Arabic", Tahoma, system-ui, sans-serif; line-height: 1.5; }
+  a { color: var(--lagoon); }
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 18px; }
+  .brand { font-weight: 800; letter-spacing: 0.18em; font-size: 1.35rem; color: var(--lagoon-deep); text-decoration: none; }
+  .crumb { color: var(--muted); font-size: 0.92rem; flex: 1; }
+  .lang { border: 1px solid var(--lagoon); background: transparent; color: var(--lagoon); border-radius: 999px;
+    padding: 6px 16px; font: inherit; font-size: 0.95rem; cursor: pointer; }
+  .lang:hover, .lang:focus-visible { background: var(--lagoon); color: #fff; outline: none; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 2rem; margin: 6px 0 2px; }
+  h2 { font-size: 1.2rem; color: var(--lagoon-deep); margin: 34px 0 12px; }
+  .lede { color: var(--muted); margin: 0 0 6px; }
+  .badge { display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 2px 12px; font-size: 0.8rem; color: var(--muted); margin-inline-end: 6px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 20px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .k { color: var(--muted); font-size: 0.85rem; }
+  .kpi .v { font-size: 1.7rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+  .kpi .m { color: var(--muted); font-size: 0.78rem; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 12px; font-size: 0.9rem; }
+  select, input[type=range] { font: inherit; }
+  select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: #fff; color: var(--ink); }
+  #map { height: 520px; border-radius: 10px; border: 1px solid var(--line); }
+  .legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; }
+  .ramp { width: 220px; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; vertical-align: -2px; }
+  .meta { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }
+  .chart h3 { margin: 0; font-size: 1rem; }
+  .chart .sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 8px; }
+  .chart svg { width: 100%; height: 230px; display: block; overflow: visible; }
+  .chart .tools { display: flex; gap: 14px; font-size: 0.82rem; margin-top: 6px; }
+  .chart .tools button { border: 0; background: none; color: var(--lagoon); cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
+  .chart svg { direction: ltr; }
+  .axis text { fill: var(--muted); font-size: 11px; }
+  .tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font-size: 0.82rem; box-shadow: 0 4px 14px rgba(16,36,43,.12); display: none; z-index: 10; }
+  table.data { border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; width: 100%; }
+  table.data th, table.data td { border-bottom: 1px solid var(--grid); padding: 3px 8px; text-align: start; }
+  .tablewrap { max-height: 240px; overflow: auto; display: none; }
+  .notes { color: var(--muted); font-size: 0.88rem; }
+  .notes li { margin: 4px 0; }
+  footer { border-top: 1px solid var(--line); background: #fff; margin-top: 40px; }
+  footer .bar { justify-content: space-between; color: var(--muted); font-size: 0.85rem; }
+  [dir=rtl] .ramp { transform: scaleX(-1); }
+  @media (max-width: 600px) { .charts { grid-template-columns: 1fr; } #map { height: 380px; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="./">KNIGHT</a>
+  <span class="crumb" data-i18n="crumb">Egypt Northern Lakes Observatory · Lake Manzala</span>
+  <button class="lang" id="lang" type="button">العربية</button>
+</div></header>
+
+<main>
+  <span class="badge" data-i18n="badge_prov">Provisional products</span>
+  <span class="badge" id="updated"></span>
+  <h1 data-i18n="title">Lake Manzala</h1>
+  <p class="lede" data-i18n="lede">Monthly satellite monitoring of open water, lake condition and water-surface temperature. Every value is a real observation; months without one are shown as gaps.</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2 data-i18n="map_h">Maps</h2>
+  <div class="panel">
+    <div class="controls">
+      <label><span data-i18n="layer">Layer</span>
+        <select id="layer"></select></label>
+      <label><span data-i18n="month">Month</span>
+        <select id="month"></select></label>
+      <label><span data-i18n="opacity">Opacity</span>
+        <input type="range" id="opacity" min="0" max="100" value="90"></label>
+      <label><input type="checkbox" id="outline" checked> <span data-i18n="outline">Monitoring boundary</span></label>
+    </div>
+    <div id="map" role="img" aria-label="Map of Lake Manzala"></div>
+    <div class="legend" id="legend"></div>
+    <div class="meta" id="mapmeta"></div>
+  </div>
+
+  <h2 data-i18n="series_h">Time series</h2>
+  <div class="charts" id="charts"></div>
+
+  <h2 data-i18n="notes_h">Read these results with care</h2>
+  <ul class="notes">
+    <li data-i18n="n1">Satellite indices (NDCI, FAI, turbidity) are relative indicators, not laboratory concentrations.</li>
+    <li data-i18n="n2">The monitoring boundary is provisional; it is not a legal, administrative or final ecological boundary.</li>
+    <li data-i18n="n3">Spatial patterns are mapped, not explained: no cause is inferred from them.</li>
+    <li data-i18n="n4">Months with too little clear-sky coverage are left empty rather than estimated.</li>
+    <li data-i18n="n6">Hollow markers are months where clouds or the satellite footprint left only part of the lake visible (under 90% valid pixels). They are shown, but not joined into the line or used as headline values.</li>
+    <li data-i18n="n5">Landsat area (1984 onwards, 30 m) and Sentinel-2 area (2015 onwards, 10 m) are separate records and are not merged.</li>
+  </ul>
+</main>
+
+<footer><div class="bar">
+  <span data-i18n="foot">© 2026 KNIGHT project · NRIAG / ADMiR</span>
+  <span id="engine"></span>
+</div></footer>
+<div class="tip" id="tip"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const AR = {
+  crumb: "مرصد البحيرات الشمالية في مصر · بحيرة المنزلة",
+  badge_prov: "منتجات مبدئية", title: "بحيرة المنزلة",
+  lede: "رصد شهري بالأقمار الصناعية للمسطح المائي المفتوح وحالة البحيرة ودرجة حرارة سطح الماء. كل قيمة رصد حقيقي، والأشهر التي لا يتوفر فيها رصد تظهر فارغة.",
+  map_h: "الخرائط", layer: "الطبقة", month: "الشهر", opacity: "الشفافية", outline: "حدود الرصد",
+  series_h: "السلاسل الزمنية", notes_h: "اقرأ هذه النتائج بحذر",
+  n1: "مؤشرات الأقمار الصناعية (NDCI وFAI والعكارة) مؤشرات نسبية وليست تركيزات معملية.",
+  n2: "حدود الرصد مبدئية، وليست حدودًا قانونية أو إدارية أو بيئية نهائية.",
+  n3: "الأنماط المكانية تُعرض على الخريطة دون تفسير، ولا يُستنتج منها أي سبب.",
+  n4: "الأشهر التي لا تكفي فيها التغطية الخالية من السحب تُترك فارغة ولا تُقدَّر.",
+  n5: "مساحة لاندسات (منذ 1984، دقة 30 م) ومساحة سنتينل-2 (منذ 2015، دقة 10 م) سجلان منفصلان ولا يُدمجان.",
+  n6: "العلامات المفرغة أشهر لم يظهر فيها إلا جزء من البحيرة بسبب السحب أو حدود مسار القمر الصناعي (أقل من 90% بكسلات صالحة). تُعرض ولكنها لا تُوصل بالخط ولا تُستخدم في الأرقام الرئيسية.",
+  foot: "© 2026 مشروع نايت · المعهد القومي للبحوث الفلكية والجيوفيزيقية / مركز أدمير",
+};
+const T = {
+  en: {
+    updated: "Latest observation", engine: "Analytics engine: HAPI",
+    gap: "no valid observation", download: "Download CSV", table: "Show table", hide: "Hide table",
+    obs: "valid months", of: "of", loading: "Loading…", unavailable: "Not available",
+    valid_px: "valid pixels", source: "Source", version: "processing",
+    partial: "partial coverage — not lake-wide", newer: "newer partial month", prelim: "preliminary",
+    layers: { sentinel2_true_colour: "True colour (Sentinel-2)", sentinel2_ndci_proxy: "Chlorophyll indicator NDCI (Sentinel-2)",
+      sentinel2_turbidity_proxy: "Turbidity indicator (Sentinel-2)", sentinel2_fai_proxy: "Floating algae / vegetation FAI (Sentinel-2)",
+      sentinel2_water_mndwi: "Open water (Sentinel-2)", sentinel2_aquatic_vegetation_candidate: "Aquatic vegetation candidate (Sentinel-2)",
+      landsat_wst: "Water-surface temperature (Landsat)" },
+    kpi: { open_water_area_km2: "Open water · Sentinel-2", landsat_open_water_area_km2: "Open water · Landsat",
+      aquatic_vegetation_candidate_area_km2: "Aquatic vegetation candidate", ndci: "Chlorophyll indicator (NDCI)",
+      turbidity_proxy: "Turbidity indicator", wst_mean_c: "Water-surface temperature" },
+    charts: {
+      landsat_open_water_area_km2: ["Open-water area since 1984", "Landsat 5–9, 30 m · km²"],
+      open_water_area_km2: ["Open-water area since 2015", "Sentinel-2, 10 m · km²"],
+      aquatic_vegetation_candidate_area_km2: ["Aquatic vegetation candidate area", "Sentinel-2 · km² · provisional classification"],
+      ndci: ["Chlorophyll indicator (NDCI)", "Sentinel-2 · lake mean · relative index"],
+      turbidity_proxy: ["Turbidity indicator", "Sentinel-2 red reflectance · lake mean · relative"],
+      wst_mean_c: ["Water-surface temperature", "Landsat thermal · lake mean · °C"],
+    },
+  },
+  ar: {
+    updated: "آخر رصد", engine: "محرك التحليل: حابي (HAPI)",
+    gap: "لا يوجد رصد صالح", download: "تنزيل CSV", table: "عرض الجدول", hide: "إخفاء الجدول",
+    obs: "شهرًا صالحًا", of: "من", loading: "جارٍ التحميل…", unavailable: "غير متاح",
+    valid_px: "بكسلات صالحة", source: "المصدر", version: "المعالجة",
+    partial: "تغطية جزئية — لا تمثل البحيرة كلها", newer: "شهر أحدث بتغطية جزئية", prelim: "مبدئي",
+    layers: { sentinel2_true_colour: "الألوان الطبيعية (سنتينل-2)", sentinel2_ndci_proxy: "مؤشر الكلوروفيل NDCI (سنتينل-2)",
+      sentinel2_turbidity_proxy: "مؤشر العكارة (سنتينل-2)", sentinel2_fai_proxy: "الطحالب والنباتات الطافية FAI (سنتينل-2)",
+      sentinel2_water_mndwi: "المسطح المائي المفتوح (سنتينل-2)", sentinel2_aquatic_vegetation_candidate: "نباتات مائية محتملة (سنتينل-2)",
+      landsat_wst: "درجة حرارة سطح الماء (لاندسات)" },
+    kpi: { open_water_area_km2: "المسطح المائي · سنتينل-2", landsat_open_water_area_km2: "المسطح المائي · لاندسات",
+      aquatic_vegetation_candidate_area_km2: "نباتات مائية محتملة", ndci: "مؤشر الكلوروفيل (NDCI)",
+      turbidity_proxy: "مؤشر العكارة", wst_mean_c: "درجة حرارة سطح الماء" },
+    charts: {
+      landsat_open_water_area_km2: ["مساحة المسطح المائي منذ 1984", "لاندسات 5–9، دقة 30 م · كم²"],
+      open_water_area_km2: ["مساحة المسطح المائي منذ 2015", "سنتينل-2، دقة 10 م · كم²"],
+      aquatic_vegetation_candidate_area_km2: ["مساحة النباتات المائية المحتملة", "سنتينل-2 · كم² · تصنيف مبدئي"],
+      ndci: ["مؤشر الكلوروفيل (NDCI)", "سنتينل-2 · متوسط البحيرة · مؤشر نسبي"],
+      turbidity_proxy: ["مؤشر العكارة", "انعكاسية الحزمة الحمراء لسنتينل-2 · متوسط البحيرة · نسبي"],
+      wst_mean_c: ["درجة حرارة سطح الماء", "الحزمة الحرارية للاندسات · متوسط البحيرة · °م"],
+    },
+  },
+};
+const KPI_VARS = ["open_water_area_km2", "landsat_open_water_area_km2", "aquatic_vegetation_candidate_area_km2", "ndci", "turbidity_proxy", "wst_mean_c"];
+const CHART_VARS = ["landsat_open_water_area_km2", "open_water_area_km2", "aquatic_vegetation_candidate_area_km2", "ndci", "turbidity_proxy", "wst_mean_c"];
+const UNITS = { km2: "km²", degC: "°C", dimensionless_proxy: "", dimensionless_reflectance: "" };
+const DIGITS = { open_water_area_km2: 0, landsat_open_water_area_km2: 0, aquatic_vegetation_candidate_area_km2: 1, ndci: 3, turbidity_proxy: 4, wst_mean_c: 1 };
+const COVER = 0.9;  // below this valid-pixel fraction a month is partial, never lake-wide
+const SOURCES = { "COPERNICUS/S2_SR_HARMONIZED": "Sentinel-2 L2A", "LANDSAT_COLLECTION_2_LEVEL_2": "Landsat C2 L2" };
+const LAYER_ORDER = ["sentinel2_true_colour", "sentinel2_ndci_proxy", "sentinel2_turbidity_proxy", "sentinel2_fai_proxy", "sentinel2_water_mndwi", "sentinel2_aquatic_vegetation_candidate", "landsat_wst"];
+
+let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("knight_lang") || "en";
+let summary = null, manifest = null, series = {}, map = null, mapReady = false;
+const $ = (id) => document.getElementById(id);
+const t = () => T[lang];
+const fmt = (v, d) => v == null ? "—" : Number(v).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const monthLabel = (m) => new Date(m + "-15").toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { month: "short", year: "numeric" });
+
+const ORIGINAL = {};
+document.querySelectorAll("[data-i18n]").forEach((el) => ORIGINAL[el.dataset.i18n] = el.textContent);
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = lang === "ar" ? (AR[el.dataset.i18n] || ORIGINAL[el.dataset.i18n]) : ORIGINAL[el.dataset.i18n];
+  });
+  $("lang").textContent = lang === "ar" ? "English" : "العربية";
+  localStorage.setItem("knight_lang", lang);
+  render();
+}
+$("lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
+
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+
+function seriesFor(v) { return series[v] && v === "open_water_area_km2" ? sentinel2Only(series[v]) : series[v]; }
+function renderKpis() {
+  if (!summary) return;
+  $("updated").textContent = `${t().updated}: ${summary.latest_observation_date ? monthLabel(summary.latest_observation_date.slice(0, 7)) : "—"}`;
+  $("kpis").innerHTML = KPI_VARS.map((v) => {
+    const rows = (seriesFor(v)?.series || []).filter((r) => r.value != null);
+    const full = rows.filter((r) => (r.valid_fraction ?? 0) >= COVER);
+    const row = full[full.length - 1], last = rows[rows.length - 1];
+    const unit = row ? (UNITS[row.unit] ?? row.unit) : "";
+    const extra = last && row && last.observation_time > row.observation_time ? ` · ${t().newer}: ${monthLabel(last.observation_time.slice(0, 7))}` : "";
+    const meta = row ? `${monthLabel(row.observation_time.slice(0, 7))}${row.period_status === "PRELIMINARY" ? " (" + t().prelim + ")" : ""} · ${SOURCES[row.source_dataset] || row.source_dataset || ""}${extra}` : (series[v] ? t().unavailable : t().loading);
+    return `<div class="kpi"><div class="k">${t().kpi[v]}</div>
+      <div class="v">${row ? fmt(row.value, DIGITS[v]) : "—"} <small>${unit}</small></div>
+      <div class="m">${meta}</div></div>`;
+  }).join("");
+}
+
+// ---------- map ----------
+function rampCss(palette) { return `linear-gradient(to right, ${palette.join(",")})`; }
+function setupMap() {
+  map = new maplibregl.Map({
+    container: "map", style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+    center: [32.02, 31.25], zoom: 9.6, attributionControl: { compact: true },
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.on("load", () => {
+    if (manifest.boundary) {
+      map.addSource("boundary", { type: "geojson", data: "maps/" + manifest.boundary.file });
+      map.addLayer({ id: "boundary", type: "line", source: "boundary", paint: { "line-color": "#10242b", "line-width": 1.4, "line-dasharray": [3, 2] } });
+    }
+    mapReady = true;
+    updateOverlay();
+  });
+}
+function populateLayerControls() {
+  const layers = LAYER_ORDER.filter((l) => manifest.layers[l]);
+  const cur = $("layer").value || "sentinel2_ndci_proxy";
+  $("layer").innerHTML = layers.map((l) => `<option value="${l}">${t().layers[l]}</option>`).join("");
+  $("layer").value = layers.includes(cur) ? cur : layers[0];
+  populateMonths();
+}
+function populateMonths() {
+  const months = manifest.layers[$("layer").value].months;
+  const cur = $("month").value;
+  $("month").innerHTML = months.map((m) => `<option value="${m.month}">${monthLabel(m.month)}</option>`).reverse().join("");
+  if (months.some((m) => m.month === cur)) $("month").value = cur;
+}
+function updateOverlay() {
+  if (!map || !mapReady) return;
+  const layer = manifest.layers[$("layer").value];
+  const entry = layer.months.find((m) => m.month === $("month").value);
+  if (map.getLayer("overlay")) map.removeLayer("overlay");
+  if (map.getSource("overlay")) map.removeSource("overlay");
+  if (entry) {
+    map.addSource("overlay", { type: "image", url: "maps/" + entry.file, coordinates: entry.corners });
+    map.addLayer({ id: "overlay", type: "raster", source: "overlay", paint: { "raster-opacity": $("opacity").value / 100, "raster-resampling": "nearest" } },
+      map.getLayer("boundary") ? "boundary" : undefined);
+  }
+  if (map.getLayer("boundary")) map.setLayoutProperty("boundary", "visibility", $("outline").checked ? "visible" : "none");
+  let legend = "";
+  if (layer.kind === "continuous") {
+    legend = `<span>${fmt(layer.vmin, 3)}</span><span class="ramp" style="background:${rampCss(layer.palette)}"></span><span>${fmt(layer.vmax, 3)}</span><span>${layer.unit}</span>`;
+  } else if (layer.kind === "mask") {
+    legend = `<span><span class="swatch" style="background:${layer.colour}"></span> ${t().layers[$("layer").value]}</span>`;
+  }
+  $("legend").innerHTML = legend;
+  $("mapmeta").textContent = entry ? `${t().source}: ${entry.source_dataset} · ${t().version}: ${entry.processing_version} · ${t().valid_px}: ${fmt(100 * (entry.valid_fraction ?? 0), 0)}% · ${entry.status}` : "";
+}
+["layer"].forEach((id) => $(id).addEventListener("change", () => { populateMonths(); updateOverlay(); }));
+["month", "outline"].forEach((id) => $(id).addEventListener("change", updateOverlay));
+$("opacity").addEventListener("input", () => map && map.getLayer("overlay") && map.setPaintProperty("overlay", "raster-opacity", $("opacity").value / 100));
+
+// ---------- charts (dependency-free SVG; gaps break the line) ----------
+const W = 560, H = 230, M = { l: 52, r: 12, t: 10, b: 26 };
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || Math.abs(hi) || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => span / s <= n) || mag * 10;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) out.push(+v.toPrecision(12)); return out;
+}
+function sentinel2Only(payload) {
+  // The engine serves open_water_area_km2 as the best available sensor per month
+  // (Sentinel-2, else Landsat). This chart is the Sentinel-2 record only: Landsat
+  // months become gaps and the record starts with Sentinel-2.
+  const rows = payload.series.filter((r) => r.observation_time.slice(0, 7) >= "2015-08").map((r) =>
+    (r.native_variable && r.native_variable !== "open_water_area_km2") ? { ...r, value: null, quality_state: "NO_SENTINEL2_OBSERVATION" } : r);
+  const valid = rows.filter((r) => r.value != null).length;
+  return { ...payload, series: rows, coverage: { ...payload.coverage, expected_months: rows.length, valid_months: valid } };
+}
+function drawChart(card, variable, payload) {
+  if (variable === "open_water_area_km2") payload = sentinel2Only(payload);
+  const pts = payload.series.map((r) => ({ m: r.observation_time.slice(0, 7), v: r.value, q: r.quality_state, src: r.source_dataset,
+    f: r.valid_fraction, partial: r.value != null && (r.valid_fraction ?? 0) < COVER }));
+  const valid = pts.filter((p) => p.v != null);
+  const svg = card.querySelector("svg");
+  if (!valid.length) { svg.innerHTML = `<text x="10" y="40" fill="#4f646b">${t().unavailable}</text>`; return; }
+  const time = (m) => { const [y, mo] = m.split("-").map(Number); return y + (mo - 0.5) / 12; };
+  const t0 = time(pts[0].m), t1 = time(pts[pts.length - 1].m);
+  let lo = Math.min(...valid.map((p) => p.v)), hi = Math.max(...valid.map((p) => p.v));
+  const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad;
+  if (variable.endsWith("_km2") && lo > 0 && lo < (hi - lo)) lo = 0;
+  const rtl = lang === "ar";  // time runs left to right in both languages
+  const x = (m) => M.l + (time(m) - t0) / (t1 - t0 || 1) * (W - M.l - M.r);
+  const y = (v) => M.t + (1 - (v - lo) / (hi - lo)) * (H - M.t - M.b);
+  const yt = niceTicks(lo, hi);
+  const years = []; const ya = Math.ceil(t0), yb = Math.floor(t1), ystep = Math.max(1, Math.ceil((yb - ya + 1) / 7));
+  for (let yr = ya; yr <= yb; yr += ystep) years.push(yr);
+  let paths = [], seg = [];
+  pts.forEach((p) => { if (p.v == null || p.partial) { if (seg.length) paths.push(seg); seg = []; } else seg.push(p); });
+  if (seg.length) paths.push(seg);
+  const d = DIGITS[variable];
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <g class="axis">${yt.map((v) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="#ebe6da"/>
+      <text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, d > 2 ? d - 1 : 0)}</text>`).join("")}
+      ${years.map((yr) => { const xx = x(`${yr}-01`); return `<text x="${xx}" y="${H - 6}" text-anchor="middle">${yr.toLocaleString(rtl ? "ar-EG" : "en-GB", { useGrouping: false })}</text>`; }).join("")}
+      <line x1="${M.l}" x2="${W - M.r}" y1="${H - M.b}" y2="${H - M.b}" stroke="#c9c1af"/></g>
+    ${paths.map((s) => s.length > 1
+      ? `<polyline fill="none" stroke="#0e6e74" stroke-width="2" stroke-linejoin="round" points="${s.map((p) => `${x(p.m)},${y(p.v)}`).join(" ")}"/>`
+      : `<circle cx="${x(s[0].m)}" cy="${y(s[0].v)}" r="2.5" fill="#0e6e74"/>`).join("")}
+    ${pts.filter((p) => p.partial).map((p) => `<circle cx="${x(p.m)}" cy="${y(p.v)}" r="3.5" fill="#fff" stroke="#0e6e74" stroke-width="1.5"/>`).join("")}
+    <line class="cross" y1="${M.t}" y2="${H - M.b}" stroke="#10242b" stroke-width="1" visibility="hidden"/>
+    <circle class="dot" r="4.5" fill="#0e6e74" stroke="#fff" stroke-width="2" visibility="hidden"/>
+    <rect x="${M.l}" y="0" width="${W - M.l - M.r}" height="${H}" fill="transparent"/>`;
+  const cross = svg.querySelector(".cross"), dot = svg.querySelector(".dot"), tip = $("tip");
+  svg.onmousemove = (ev) => {
+    const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width;
+    let best = null, bd = 1e9; pts.forEach((p) => { const dd = Math.abs(x(p.m) - px); if (dd < bd) { bd = dd; best = p; } });
+    if (!best) return;
+    cross.setAttribute("x1", x(best.m)); cross.setAttribute("x2", x(best.m)); cross.setAttribute("visibility", "visible");
+    if (best.v != null) { dot.setAttribute("cx", x(best.m)); dot.setAttribute("cy", y(best.v)); dot.setAttribute("visibility", "visible"); }
+    else dot.setAttribute("visibility", "hidden");
+    const unit = UNITS[payload.series.find((r) => r.unit)?.unit] ?? "";
+    tip.innerHTML = `<b>${monthLabel(best.m)}</b><br>${best.v != null ? fmt(best.v, d) + " " + unit : t().gap}` +
+      (best.v != null ? `<br><span style="color:#4f646b">${t().valid_px}: ${fmt(100 * (best.f ?? 0), 0)}%${best.partial ? " · " + t().partial : ""}</span>` : "");
+    tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY - 10) + "px";
+  };
+  svg.onmouseleave = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+  const c = payload.coverage;
+  card.querySelector(".cov").textContent = `${fmt(c.valid_months, 0)} ${t().of} ${fmt(c.expected_months, 0)} ${t().obs}`;
+  card.querySelector(".tbody").innerHTML = valid.slice().reverse().map((p) => `<tr><td>${p.m}</td><td>${fmt(p.v, d)}${p.partial ? " *" : ""}</td><td>${fmt(100 * (p.f ?? 0), 0)}%</td><td>${SOURCES[p.src] || p.src || ""}</td></tr>`).join("");
+}
+function renderCharts() {
+  $("charts").innerHTML = CHART_VARS.map((v) => `
+    <div class="panel chart" data-var="${v}">
+      <h3>${t().charts[v][0]}</h3><div class="sub">${t().charts[v][1]} · <span class="cov"></span></div>
+      <svg role="img" aria-label="${t().charts[v][0]}"></svg>
+      <div class="tools"><button type="button" class="tbl">${t().table}</button><button type="button" class="csv">${t().download}</button></div>
+      <div class="tablewrap"><table class="data"><thead><tr><th>month</th><th>value</th><th>valid px</th><th>source</th></tr></thead><tbody class="tbody"></tbody></table></div>
+    </div>`).join("");
+  document.querySelectorAll(".chart").forEach((card) => {
+    const v = card.dataset.var;
+    if (series[v]) drawChart(card, v, series[v]);
+    card.querySelector(".tbl").onclick = (e) => {
+      const w = card.querySelector(".tablewrap"), open = w.style.display === "block";
+      w.style.display = open ? "none" : "block"; e.target.textContent = open ? t().table : t().hide;
+    };
+    card.querySelector(".csv").onclick = () => {
+      const src = seriesFor(v);
+      const rows = (src?.series || []).map((r) => [r.observation_time.slice(0, 7), r.value ?? "", r.unit ?? "", r.valid_fraction ?? "", r.quality_state ?? "", r.period_status ?? "", r.source_dataset ?? "", r.processing_version ?? ""].join(","));
+      const blob = new Blob(["month,value,unit,valid_fraction,quality_state,period_status,source_dataset,processing_version\n" + rows.join("\n") + "\n"], { type: "text/csv" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `manzala_${v}.csv`; a.click();
+    };
+  });
+}
+
+function render() {
+  renderKpis();
+  if (manifest) { populateLayerControls(); updateOverlay(); }
+  renderCharts();
+}
+
+(async function init() {
+  applyLang();
+  try {
+    const [about, s, m] = await Promise.all([getJSON("api/about"), getJSON("api/lakes/manzala/summary"), getJSON("maps/manzala/manifest.json")]);
+    summary = s; manifest = m;
+    $("engine").textContent = `${t().engine} @ ${about.engine_commit.slice(0, 7)}`;
+    populateLayerControls(); setupMap(); renderKpis();
+    await Promise.all(CHART_VARS.map(async (v) => { series[v] = await getJSON(`api/lakes/manzala/timeseries?variable=${v}`); }));
+    renderCharts(); renderKpis();
+  } catch (err) {
+    $("kpis").innerHTML = `<div class="kpi">${t().unavailable}: ${err.message}</div>`;
+  }
+})();
+</script>
+</body>
+</html>

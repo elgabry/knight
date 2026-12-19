@@ -87,6 +87,8 @@
   }
   .lakes b { display: block; font-size: 1.05rem; }
   .lakes span { color: var(--muted); font-size: 0.9rem; }
+  .lakes li a.open { color: inherit; text-decoration: none; display: contents; }
+  .lakes li.first span { color: var(--lagoon); font-weight: 600; }
   .lakes li.first { border-color: var(--lagoon); box-shadow: inset 4px 0 0 var(--lagoon); }
   [dir="rtl"] .lakes li.first { box-shadow: inset -4px 0 0 var(--lagoon); }
 
@@ -133,7 +135,7 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <span class="status" data-i18n="status">In development</span>
+      <span class="status" data-i18n="status">Lake Manzala online · other lakes in development</span>
       <h1 data-i18n="title">Egypt Northern Lakes Observatory</h1>
       <p class="expansion" data-i18n="expansion">KNIGHT · Knowledge-base for NIle Geo-Hazards Tackling</p>
       <p class="lead" data-i18n="lead">A monitoring and knowledge platform for Egypt's northern coastal lakes, turning open satellite, climate and field data into maps, time series, alerts and bulletins.</p>
@@ -164,7 +166,7 @@
     <div class="wrap">
       <h2 data-i18n="lakes_h">The lakes</h2>
       <ul class="lakes">
-        <li class="first"><b data-i18n="l_manzala">Lake Manzala</b><span data-i18n="l_first">First to come online</span></li>
+        <li class="first"><a class="open" href="manzala.html"><b data-i18n="l_manzala">Lake Manzala</b><span data-i18n="l_first">Open the observatory →</span></a></li>
         <li><b data-i18n="l_burullus">Lake Burullus</b><span data-i18n="l_next">Next phase</span></li>
         <li><b data-i18n="l_idku">Lake Idku</b><span data-i18n="l_next">Next phase</span></li>
         <li><b data-i18n="l_maryut">Lake Maryut</b><span data-i18n="l_next">Next phase</span></li>
@@ -218,7 +220,7 @@
 (function () {
   var ar = {
     brand_sub: "مرصد البحيرات الشمالية في مصر",
-    status: "قيد التطوير",
+    status: "بحيرة المنزلة متاحة · بقية البحيرات قيد التطوير",
     title: "مرصد البحيرات الشمالية في مصر",
     expansion: "نايت · قاعدة معرفية لمواجهة المخاطر الجيولوجية لنهر النيل",
     lead: "منصة للرصد والمعرفة خاصة بالبحيرات الساحلية الشمالية في مصر، تحوّل بيانات الأقمار الصناعية والمناخ والقياسات الحقلية المفتوحة إلى خرائط وسلاسل زمنية وتنبيهات ونشرات دورية.",
@@ -237,7 +239,7 @@
     l_idku: "بحيرة إدكو",
     l_maryut: "بحيرة مريوط",
     l_bardawil: "بحيرة البردويل",
-    l_first: "أول بحيرة تُتاح على المرصد",
+    l_first: "افتح المرصد ←",
     l_next: "المرحلة التالية",
     l_later: "قيد الدراسة",
     about_h: "عن مشروع نايت",
