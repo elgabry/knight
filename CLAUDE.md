@@ -22,6 +22,7 @@ wire it into the observatory.
 - KNIGHT is **not** part of the HAPI Nile interface. It has its own app, port, systemd unit,
   **separate database** (under `data/`, gitignored) and branding. HAPI keeps its own
   `northern_lakes.html` tab unchanged.
+- **Address: `https://hapi.africa-admir.org/knight`**, served by its own service behind the HAPI VPS's Caddy (`handle_path /knight*`). All URLs in pages must be relative or prefix-aware (`root_path="/knight"`); never assume the app is at `/`.
 - **Access: one shared site password, no accounts** (HTTP Basic over the whole site, any username; `KNIGHT_PASSWORD`), same pattern as HAPI's `HAPI_LIGHT_PASSWORD`. A separate `KNIGHT_ADMIN_PASSWORD` gates admin pages and uploads and fails closed. No page or API route may serve data without the gate.
 - HAPI is credited only as "Analytics engine: HAPI (حابي)" in a configurable footer.
 
