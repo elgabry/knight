@@ -33,6 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "data" / "knight_lakes.sqlite"
 REGISTRY = ROOT / "config" / "northern_lakes.yaml"
 RUN_TABLE = "daily_update_run"
+# Processing ledgers: schema kept, rows left in the governed source (HAPI). The
+# web observatory never reads them and their run-output JSON runs to gigabytes
+# (same policy as HAPI's slim public publish). --full-ledger copies them too.
+LEDGER_TABLES = {"lake_processing_run"}
 
 
 def lake_tables(src: sqlite3.Connection) -> list[str]:
@@ -100,6 +104,7 @@ def main() -> int:
                         "default: the source database's grandparent")
     parser.add_argument("--lake", action="append", default=None, help="lake id (repeatable); default manzala")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--full-ledger", action="store_true", help="also copy processing-ledger rows")
     args = parser.parse_args()
     lakes = args.lake or ["manzala"]
     source_root = (args.source_root or args.source.resolve().parents[1]).resolve()
@@ -118,12 +123,14 @@ def main() -> int:
     copy_schema(src, dst, tables)
 
     counts: dict[str, int] = {}
-    runs = sorted(referenced_runs(src, tables, lakes))
+    ledger_skipped = set() if args.full_ledger else LEDGER_TABLES & set(tables)
+    data_tables = [table for table in tables if table not in ledger_skipped]
+    runs = sorted(referenced_runs(src, data_tables, lakes))
     if runs:
         counts[RUN_TABLE] = copy_rows(src, dst, RUN_TABLE, f"daily_run_id IN ({','.join('?' * len(runs))})",
                                       tuple(runs))
     marks = ",".join("?" * len(lakes))
-    for table in tables:
+    for table in data_tables:
         if "lake_id" in columns(src, table):
             counts[table] = copy_rows(src, dst, table, f"lake_id IN ({marks})", tuple(lakes))
     dst.commit()
@@ -143,6 +150,7 @@ def main() -> int:
         "lakes": lakes,
         "row_counts": counts,
         "boundary_files": boundaries,
+        "schema_only_tables": sorted(ledger_skipped),
         "method": "verbatim copy of governed HAPI lake records; no computation or infill",
     }
     args.out.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
