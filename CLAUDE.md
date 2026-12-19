@@ -22,6 +22,7 @@ wire it into the observatory.
 - KNIGHT is **not** part of the HAPI Nile interface. It has its own app, port, systemd unit,
   **separate database** (under `data/`, gitignored) and branding. HAPI keeps its own
   `northern_lakes.html` tab unchanged.
+- **Access: the whole observatory requires login** (viewing as well as uploads), unlike HAPI's public read-only site. No page or API route may serve data anonymously.
 - HAPI is credited only as "Analytics engine: HAPI (حابي)" in a configurable footer.
 
 ## Rules carried over from the HAPI observatory
