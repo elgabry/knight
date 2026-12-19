@@ -1,6 +1,6 @@
 # KNIGHT · Egypt Northern Lakes Observatory — implementation plan
 
-Status: **APPROVED IN PART** (2026-12-19). Decided: **separate KNIGHT DB**; **login required to view**; **keep the existing HAPI
+Status: **APPROVED IN PART** (2026-12-19). Decided: **separate KNIGHT DB**; **shared site password (no accounts)**; **keep the existing HAPI
 `northern_lakes.html` tab** (HAPI nav unchanged); **Phase 0 started**. Remaining questions in §4
 (items 3–7) are still open. No KNIGHT app code written yet.
 > **Repository note (2026-12-19):** KNIGHT now lives in its own repository (`elgabry/knight`). The
@@ -111,7 +111,7 @@ story maps; optional Bardawil.
    mixes namespaces). If separate: OK to repoint the Manzala daily job to it after the copy?
 3. **Refactor:** OK to make `core/lakes` + `core/analytics/lakes` take a DB path and lake id
    instead of assuming Manzala (old imports kept working, HAPI tests run before/after)?
-4. **Port/subdomain** (spec Q1): still open; proposed :8010 locally. **Viewing: DECIDED 2026-12-19 — login required for the whole site** (not only uploads, overriding spec §6.7's "viewing can be public"). Still open: who issues accounts, and whether partners (Damietta, funder) get read-only roles.
+4. **Port/subdomain** (spec Q1): still open; proposed :8010 locally. **Access: DECIDED 2026-12-19 — one shared site password, no accounts**, the same pattern as HAPI's public site: HTTP Basic auth over the whole site (any username, only the password checked), set via an env var (`KNIGHT_PASSWORD`), plus a separate operator password (`KNIGHT_ADMIN_PASSWORD`) for admin pages and field-data uploads (spec §6.7). Both live in the untracked env file, never in the repo.
 5. **GEE project** for KNIGHT (separate from the Nile project?) and a Copernicus Marine account.
 6. Spec open questions 2–6 (logos/colours, Arabic name, Bardawil, Damietta contact, HAPI credit).
 7. **Reference points** for classification accuracy: will the Damietta team or NRIAG label them, or
