@@ -49,3 +49,21 @@ legacy/        the earlier KNIGHT shoreline / water-quality toolkit (Jan 2026), 
 
 MIT. See [LICENSE](LICENSE). Third-party data keep their own licences (listed in the verification
 report).
+
+## Running the observatory (Phase 1: Lake Manzala)
+
+```bash
+scripts/fetch_engine.sh                                   # HAPI engine at the commit in engine.lock -> engine/hapi
+python scripts/build_knight_db.py --source <HAPI>/data/inwo_observatory.sqlite   # -> data/knight_lakes.sqlite
+python scripts/render_knight_maps.py                      # -> data/maps/ (web overlays + manifest + boundary)
+KNIGHT_PASSWORD=... uvicorn apps.northern_lakes.app:app --port 8090
+python -m pytest tests -q
+```
+
+`build_knight_db.py` copies the governed HAPI Manzala records verbatim (foreign-key and integrity
+checked; nothing computed or infilled). The processing ledger is kept schema-only. Map rendering
+needs GDAL/rasterio and runs on-prem; the web server only serves the rendered files.
+
+Product rules shown on the dashboard: indices are relative indicators, not laboratory
+concentrations; months under 90% valid pixels are drawn hollow and never used as headline values;
+months without a valid observation are gaps; Landsat and Sentinel-2 areas are separate records.
