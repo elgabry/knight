@@ -104,9 +104,15 @@ def main() -> int:
                         "default: the source database's grandparent")
     parser.add_argument("--lake", action="append", default=None, help="lake id (repeatable); default manzala")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--force", action="store_true",
+                        help="replace an existing KNIGHT database (destroys KNIGHT's own processed records)")
     parser.add_argument("--full-ledger", action="store_true", help="also copy processing-ledger rows")
     args = parser.parse_args()
     lakes = args.lake or ["manzala"]
+    if args.out.exists() and not args.force:
+        print(f"{args.out} exists; it may hold KNIGHT's own backfilled records. Use --force to replace it.",
+              file=sys.stderr)
+        return 2
     source_root = (args.source_root or args.source.resolve().parents[1]).resolve()
 
     src = sqlite3.connect(f"file:{args.source.resolve()}?mode=ro", uri=True)
