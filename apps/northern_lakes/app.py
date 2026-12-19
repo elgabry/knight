@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from apps.northern_lakes.engine import REPO_ROOT, ensure_engine, pinned_commit
@@ -55,6 +56,9 @@ def _authorized(header: str, accepted: list[str]) -> bool:
 
 app = FastAPI(title="KNIGHT · Egypt Northern Lakes Observatory", docs_url=None, redoc_url=None,
               openapi_url=None)
+
+
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 @app.middleware("http")
