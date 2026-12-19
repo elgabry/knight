@@ -1,0 +1,46 @@
+# KNIGHT · Egypt Northern Lakes Observatory
+
+**KNIGHT** (Knowledge-base for NIle Geo-Hazards Tackling) is a project of NRIAG with the University of
+Damietta. This repository holds the **Egypt Northern Lakes Observatory**, a monitoring and knowledge
+platform for Egypt's northern coastal lakes. It turns open satellite, climate and in-situ data into
+maps, time series, alerts and bulletins on:
+
+- lake shrinkage and change (reclamation, fish farms, vegetation, dredging)
+- water quality and pollution from agricultural and municipal drains
+- coastal geohazards: land subsidence, sea-level rise, shoreline change, storm surge
+- hydro-meteorological extremes affecting the lakes
+
+Lakes: **Manzala** (phase 1), **Burullus, Idku, Maryut** (phase 2), **Bardawil** (optional, phase 3).
+
+> Status: **Phase 0** (prerequisites and data-source verification). No observatory app code yet.
+> See [`docs/design/KNIGHT_NORTHERN_LAKES_PLAN.md`](docs/design/KNIGHT_NORTHERN_LAKES_PLAN.md) and
+> [`docs/reports/knight_source_verification.md`](docs/reports/knight_source_verification.md).
+
+## Analytics engine
+
+KNIGHT runs on the open-source **HAPI (حابي)** water-observatory engine
+([elgabry/hapi](https://github.com/elgabry/hapi)): its lake analytics, ingestion clients and
+Earth Engine access. The engine is used as a shared library, not copied. The exact engine commit is
+pinned in [`engine.lock`](engine.lock), and KNIGHT keeps its own database, outputs and branding.
+
+## Data principles
+
+- **Real observations only.** No synthetic or simulated data anywhere in the pipeline or the UI.
+- Satellite water-quality indices are **relative indicators** until calibrated against in-situ data.
+- Gaps stay gaps; every map and chart states its source, date range and processing version.
+- Lake boundaries are versioned and approved before any area is computed from them.
+
+## Repository layout
+
+```
+docs/          plan, verification reports, methods
+config/        lake registry, versioned AOIs (config/aoi/northern_lakes/)
+assets/logos/  KNIGHT, NRIAG, Damietta and funder logos
+engine.lock    pinned HAPI engine commit
+legacy/        the earlier KNIGHT shoreline / water-quality toolkit (Jan 2026), kept for reference
+```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). Third-party data keep their own licences (listed in the verification
+report).

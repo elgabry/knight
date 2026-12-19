@@ -108,4 +108,13 @@ credentials*
 Thumbs.db
 .claude/settings.local.json
 # project-specific data/output dirs
-shoreline/outputs/
+legacy/shoreline_toolkit/shoreline/outputs/
+# KNIGHT observatory: outputs and local engine checkout (never committed)
+data/
+outputs/
+engine/hapi/
+config/*.env
+# ...but versioned AOIs and logos ARE tracked
+!config/aoi/**/*.geojson
+!assets/logos/*.png
+!assets/logos/*.svg

@@ -1,0 +1,4 @@
+# The HAPI analytics engine KNIGHT runs on (shared library, not vendored).
+# Bump deliberately: update the commit, re-run KNIGHT's tests, commit this file.
+repository = https://github.com/elgabry/hapi
+commit = ca3ea46e56ed331c2d6a8e38d97b5441bedce0dd
