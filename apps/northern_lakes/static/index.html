@@ -90,10 +90,20 @@
   .lakes li.first { border-color: var(--lagoon); box-shadow: inset 4px 0 0 var(--lagoon); }
   [dir="rtl"] .lakes li.first { box-shadow: inset -4px 0 0 var(--lagoon); }
 
-  .partners { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px; }
-  .partners img { height: 56px; width: auto; display: block; }
-  .partners .textlogo { font-weight: 700; color: var(--ink); font-size: 1.02rem; }
-  .partners .textlogo small { display: block; font-weight: 400; color: var(--muted); }
+  .about { max-width: 52em; margin: 0; font-size: 1.02rem; }
+  .group { margin-top: 22px; }
+  .group h3 { font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+              color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  [dir="rtl"] .group h3 { letter-spacing: 0; }
+  .logos { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+  .tile {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 16px; display: flex; align-items: center; justify-content: center;
+    min-height: 76px;
+  }
+  .tile img { height: 52px; width: auto; display: block; }
+  .tile img.wide { height: 40px; }
+  .tile.text { font-weight: 600; color: var(--ink); font-size: 0.95rem; max-width: 230px; text-align: center; }
 
   footer {
     margin-top: 48px; border-top: 1px solid var(--line); background: #fff;
@@ -165,11 +175,33 @@
 
   <section>
     <div class="wrap">
-      <h2 data-i18n="partners_h">Partners</h2>
-      <div class="partners">
-        <img src="assets/logos/nriag.png" alt="NRIAG — National Research Institute of Astronomy and Geophysics">
-        <img src="assets/logos/admir.png" alt="ADMiR" style="height:38px">
-        <div class="textlogo"><span data-i18n="damietta">University of Damietta</span></div>
+      <h2 data-i18n="about_h">About KNIGHT</h2>
+      <p class="about" data-i18n="about_p">KNIGHT (Knowledge-base for NIle Geo-Hazards Tackling) is an Italy–Egypt cooperation project, "Strengthening resilience to geo-hazards and climate challenges along the Nile corridor", running for 24 months from January 2025. The Northern Lakes Observatory is NRIAG/ADMiR's contribution to KNIGHT's monitoring of wetlands and coastal lagoons.</p>
+
+      <div class="group">
+        <h3 data-i18n="coord_h">Coordinator</h3>
+        <div class="logos">
+          <div class="tile"><img class="wide" src="assets/logos/ogs.png" alt="OGS — National Institute of Oceanography and Applied Geophysics (Italy)"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3 data-i18n="partners_h">Partners</h3>
+        <div class="logos">
+          <div class="tile"><img src="assets/logos/nriag.png" alt="NRIAG — National Research Institute of Astronomy and Geophysics (Egypt)"></div>
+          <div class="tile"><img class="wide" src="assets/logos/admir.png" alt="ADMiR — African Disaster Mitigation Research Center (Egypt)"></div>
+          <div class="tile"><img src="assets/logos/damietta.png" alt="Damietta University (Egypt)"></div>
+          <div class="tile text" data-i18n="p_trieste">DIA – University of Trieste</div>
+          <div class="tile text" data-i18n="p_shoreline">Shoreline soc. coop.</div>
+          <div class="tile text" data-i18n="p_lignano">Municipality of Lignano Sabbiadoro</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3 data-i18n="sponsor_h">With the support of</h3>
+        <div class="logos">
+          <div class="tile"><img style="height:56px" src="assets/logos/fvg.png" alt="Regione Autonoma Friuli Venezia Giulia"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -208,8 +240,14 @@
     l_first: "أول بحيرة تُتاح على المرصد",
     l_next: "المرحلة التالية",
     l_later: "قيد الدراسة",
+    about_h: "عن مشروع نايت",
+    about_p: "نايت (قاعدة معرفية لمواجهة المخاطر الجيولوجية لنهر النيل) مشروع تعاون إيطالي–مصري بعنوان «تعزيز القدرة على الصمود أمام المخاطر الجيولوجية والتحديات المناخية على امتداد ممر النيل»، مدته 24 شهرًا بدءًا من يناير 2025. ومرصد البحيرات الشمالية هو مساهمة المعهد القومي للبحوث الفلكية والجيوفيزيقية ومركز أدمير في رصد الأراضي الرطبة والبحيرات الساحلية ضمن المشروع.",
+    coord_h: "المنسّق",
     partners_h: "الشركاء",
-    damietta: "جامعة دمياط",
+    sponsor_h: "بدعم من",
+    p_trieste: "قسم الهندسة والعمارة – جامعة تريستي",
+    p_shoreline: "شركة شورلاين التعاونية",
+    p_lignano: "بلدية لينيانو سابيادورو",
     copy: "© 2026 مشروع نايت",
     engine: "محرك التحليل: حابي (HAPI)"
   };

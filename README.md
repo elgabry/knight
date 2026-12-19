@@ -1,8 +1,13 @@
 # KNIGHT · Egypt Northern Lakes Observatory
 
-**KNIGHT** (Knowledge-base for NIle Geo-Hazards Tackling) is a project of NRIAG with the University of
-Damietta. This repository holds the **Egypt Northern Lakes Observatory**, a monitoring and knowledge
-platform for Egypt's northern coastal lakes. It turns open satellite, climate and in-situ data into
+**KNIGHT** (Knowledge-base for NIle Geo-Hazards Tackling) is an Italy–Egypt cooperation project,
+"Strengthening resilience to geo-hazards and climate challenges along the Nile corridor" (24 months from
+January 2025). It is coordinated by OGS (National Institute of Oceanography and Applied Geophysics,
+Italy) with NRIAG/ADMiR, Damietta University, DIA – University of Trieste, Shoreline soc. coop. and the
+Municipality of Lignano Sabbiadoro, with the support of the Regione Autonoma Friuli Venezia Giulia.
+
+This repository holds the **Egypt Northern Lakes Observatory**, NRIAG/ADMiR's contribution to KNIGHT's
+wetland and lagoon monitoring: a monitoring and knowledge platform for Egypt's northern coastal lakes. It turns open satellite, climate and in-situ data into
 maps, time series, alerts and bulletins on:
 
 - lake shrinkage and change (reclamation, fish farms, vegetation, dredging)
