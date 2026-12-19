@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KNIGHT · Egypt Northern Lakes Observatory</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --ink: #10242b;
+    --muted: #4f646b;
+    --lagoon: #0e6e74;
+    --lagoon-deep: #0a4f55;
+    --reed: #7a9a3a;
+    --sand: #f4efe4;
+    --paper: #fbf9f4;
+    --line: #dcd5c6;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "Noto Sans", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+    line-height: 1.55;
+  }
+  a { color: var(--lagoon); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+  header .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding-top: 14px; padding-bottom: 14px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .wordmark {
+    font-weight: 800; letter-spacing: 0.18em; font-size: 1.35rem; color: var(--lagoon-deep);
+  }
+  .brand small { color: var(--muted); font-size: 0.9rem; }
+  .lang {
+    border: 1px solid var(--lagoon); background: transparent; color: var(--lagoon);
+    border-radius: 999px; padding: 6px 16px; font: inherit; font-size: 0.95rem; cursor: pointer;
+  }
+  .lang:hover, .lang:focus-visible { background: var(--lagoon); color: #fff; outline: none; }
+
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(14,110,116,0.10), rgba(14,110,116,0) 70%),
+      var(--sand);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero .wrap { padding-top: 56px; padding-bottom: 52px; }
+  .status {
+    display: inline-block; background: #fff; border: 1px solid var(--line);
+    color: var(--lagoon-deep); border-radius: 999px; padding: 4px 14px;
+    font-size: 0.85rem; font-weight: 600; margin-bottom: 18px;
+  }
+  .status::before { content: "● "; color: var(--reed); }
+  h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); line-height: 1.15; margin: 0 0 12px; }
+  .expansion { color: var(--muted); font-size: 1.02rem; margin: 0 0 22px; }
+  .lead { font-size: 1.15rem; max-width: 46em; margin: 0; }
+
+  section { padding: 44px 0 8px; }
+  h2 { font-size: 1.3rem; margin: 0 0 18px; color: var(--lagoon-deep); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+  .card .bar { width: 36px; height: 4px; border-radius: 2px; background: var(--lagoon); margin-bottom: 14px; }
+  .card:nth-child(2) .bar { background: var(--reed); }
+  .card:nth-child(3) .bar { background: #b5763a; }
+  .card:nth-child(4) .bar { background: #3f6fa8; }
+
+  .lakes { list-style: none; padding: 0; margin: 0; display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .lakes li {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .lakes b { display: block; font-size: 1.05rem; }
+  .lakes span { color: var(--muted); font-size: 0.9rem; }
+  .lakes li.first { border-color: var(--lagoon); box-shadow: inset 4px 0 0 var(--lagoon); }
+  [dir="rtl"] .lakes li.first { box-shadow: inset -4px 0 0 var(--lagoon); }
+
+  .partners { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px; }
+  .partners img { height: 56px; width: auto; display: block; }
+  .partners .textlogo { font-weight: 700; color: var(--ink); font-size: 1.02rem; }
+  .partners .textlogo small { display: block; font-weight: 400; color: var(--muted); }
+
+  footer {
+    margin-top: 48px; border-top: 1px solid var(--line); background: #fff;
+    color: var(--muted); font-size: 0.9rem;
+  }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+                 padding-top: 18px; padding-bottom: 18px; }
+
+  @media (max-width: 560px) {
+    .brand small { display: none; }
+    .hero .wrap { padding-top: 40px; padding-bottom: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <span class="wordmark">KNIGHT</span>
+      <small data-i18n="brand_sub">Egypt Northern Lakes Observatory</small>
+    </div>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">العربية</button>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="status" data-i18n="status">In development</span>
+      <h1 data-i18n="title">Egypt Northern Lakes Observatory</h1>
+      <p class="expansion" data-i18n="expansion">KNIGHT · Knowledge-base for NIle Geo-Hazards Tackling</p>
+      <p class="lead" data-i18n="lead">A monitoring and knowledge platform for Egypt's northern coastal lakes, turning open satellite, climate and field data into maps, time series, alerts and bulletins.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2 data-i18n="themes_h">What the observatory will monitor</h2>
+      <div class="grid">
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="t1_h">Lake change</h3>
+          <p data-i18n="t1_p">Shrinkage, land reclamation, fish farms, vegetation and dredging, from 1984 to today.</p></div>
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="t2_h">Water quality &amp; pollution</h3>
+          <p data-i18n="t2_p">Algal blooms, turbidity, floating vegetation and plumes from agricultural and municipal drains.</p></div>
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="t3_h">Coastal geohazards</h3>
+          <p data-i18n="t3_p">Land subsidence, sea-level rise, shoreline change and storm-surge exposure.</p></div>
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="t4_h">Hydro-meteorological extremes</h3>
+          <p data-i18n="t4_p">Heavy rainfall, storm winds and heatwaves affecting the lakes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 data-i18n="lakes_h">The lakes</h2>
+      <ul class="lakes">
+        <li class="first"><b data-i18n="l_manzala">Lake Manzala</b><span data-i18n="l_first">First to come online</span></li>
+        <li><b data-i18n="l_burullus">Lake Burullus</b><span data-i18n="l_next">Next phase</span></li>
+        <li><b data-i18n="l_idku">Lake Idku</b><span data-i18n="l_next">Next phase</span></li>
+        <li><b data-i18n="l_maryut">Lake Maryut</b><span data-i18n="l_next">Next phase</span></li>
+        <li><b data-i18n="l_bardawil">Lake Bardawil</b><span data-i18n="l_later">Under consideration</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 data-i18n="partners_h">Partners</h2>
+      <div class="partners">
+        <img src="assets/logos/nriag.png" alt="NRIAG — National Research Institute of Astronomy and Geophysics">
+        <img src="assets/logos/admir.png" alt="ADMiR" style="height:38px">
+        <div class="textlogo"><span data-i18n="damietta">University of Damietta</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="copy">© 2026 KNIGHT project</span>
+    <span data-i18n="engine">Analytics engine: HAPI (حابي)</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var ar = {
+    brand_sub: "مرصد البحيرات الشمالية في مصر",
+    status: "قيد التطوير",
+    title: "مرصد البحيرات الشمالية في مصر",
+    expansion: "نايت · قاعدة معرفية لمواجهة المخاطر الجيولوجية لنهر النيل",
+    lead: "منصة للرصد والمعرفة خاصة بالبحيرات الساحلية الشمالية في مصر، تحوّل بيانات الأقمار الصناعية والمناخ والقياسات الحقلية المفتوحة إلى خرائط وسلاسل زمنية وتنبيهات ونشرات دورية.",
+    themes_h: "ما الذي سيرصده المرصد",
+    t1_h: "تغيّر البحيرات",
+    t1_p: "انكماش المسطحات المائية واستصلاح الأراضي والمزارع السمكية والنباتات المائية وأعمال التطهير، من عام 1984 حتى اليوم.",
+    t2_h: "جودة المياه والتلوث",
+    t2_p: "الازدهار الطحلبي والعكارة والنباتات الطافية والملوثات القادمة من المصارف الزراعية والصحية.",
+    t3_h: "المخاطر الجيولوجية الساحلية",
+    t3_p: "هبوط الأرض وارتفاع مستوى سطح البحر وتغيّر خط الشاطئ والتعرّض لعرام العواصف.",
+    t4_h: "الظواهر الهيدرومناخية المتطرفة",
+    t4_p: "الأمطار الغزيرة والرياح العاصفة وموجات الحر المؤثرة على البحيرات.",
+    lakes_h: "البحيرات",
+    l_manzala: "بحيرة المنزلة",
+    l_burullus: "بحيرة البرلس",
+    l_idku: "بحيرة إدكو",
+    l_maryut: "بحيرة مريوط",
+    l_bardawil: "بحيرة البردويل",
+    l_first: "أول بحيرة تُتاح على المرصد",
+    l_next: "المرحلة التالية",
+    l_later: "قيد الدراسة",
+    partners_h: "الشركاء",
+    damietta: "جامعة دمياط",
+    copy: "© 2026 مشروع نايت",
+    engine: "محرك التحليل: حابي (HAPI)"
+  };
+  var nodes = document.querySelectorAll("[data-i18n]");
+  var en = {};
+  nodes.forEach(function (n) { en[n.getAttribute("data-i18n")] = n.textContent; });
+  var btn = document.getElementById("langBtn");
+
+  function apply(lang) {
+    var dict = lang === "ar" ? ar : en;
+    nodes.forEach(function (n) {
+      var key = n.getAttribute("data-i18n");
+      if (dict[key]) n.textContent = dict[key];
+    });
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = lang === "ar" ? "نايت · مرصد البحيرات الشمالية في مصر"
+                                   : "KNIGHT · Egypt Northern Lakes Observatory";
+    btn.textContent = lang === "ar" ? "English" : "العربية";
+    btn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+    try { localStorage.setItem("knight_lang", lang); } catch (e) {}
+  }
+
+  var params = new URLSearchParams(location.search);
+  var initial = params.get("lang") || (function () {
+    try { return localStorage.getItem("knight_lang"); } catch (e) { return null; }
+  })() || "en";
+  apply(initial === "ar" ? "ar" : "en");
+  btn.addEventListener("click", function () {
+    apply(document.documentElement.lang === "ar" ? "en" : "ar");
+  });
+})();
+</script>
+</body>
+</html>

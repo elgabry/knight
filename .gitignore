@@ -118,3 +118,4 @@ config/*.env
 !config/aoi/**/*.geojson
 !assets/logos/*.png
 !assets/logos/*.svg
+!apps/northern_lakes/static/assets/logos/*.png
