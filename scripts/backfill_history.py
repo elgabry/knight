@@ -8,6 +8,9 @@ values. Rasters land beside the database (``data/rasters/lakes/<lake>/...``).
 
 * Landsat 5/7/8/9 Collection 2 L2 (1984 ->): open water + water-surface
   temperature, series and maps.
+* Landsat condition (1984 ->, ``--dataset landsat_condition``): turbidity,
+  floating algae (FAI) and vegetation proxies, series and maps; a separate
+  record from Sentinel-2 (not cross-sensor harmonized; no NDCI).
 * Sentinel-2 (2015-06 ->): NDCI, FAI, turbidity, vegetation, water, series and
   maps (true colour exceeds the synchronous download size and needs the engine's
   Drive export path; see --no-sentinel2-rasters).
@@ -37,7 +40,7 @@ from apps.northern_lakes.engine import ensure_engine  # noqa: E402
 
 DB = ROOT / "data" / "knight_lakes.sqlite"
 LOG = ROOT / "data" / "backfill_log.jsonl"
-STARTS = {"landsat": "1984-03", "sentinel2": "2015-06"}
+STARTS = {"landsat": "1984-03", "landsat_condition": "1984-03", "sentinel2": "2015-06"}
 
 
 def months(start: str, end: str) -> list[str]:
