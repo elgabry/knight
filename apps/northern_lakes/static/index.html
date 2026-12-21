@@ -105,6 +105,10 @@
   }
   .tile img { height: 52px; width: auto; display: block; }
   .tile img.wide { height: 40px; }
+  .tile.named { gap: 10px; }
+  .credit { color: var(--muted); font-size: 0.75rem; margin: 8px 0 0; }
+  .tile.named img { height: 56px; }
+  .tile.named span { font-weight: 600; font-size: 0.9rem; max-width: 160px; line-height: 1.25; }
   .tile.text { font-weight: 600; color: var(--ink); font-size: 0.95rem; max-width: 230px; text-align: center; }
 
   footer {
@@ -181,22 +185,18 @@
       <p class="about" data-i18n="about_p">KNIGHT (Knowledge-base for NIle Geo-Hazards Tackling) is an Italy–Egypt cooperation project, "Strengthening resilience to geo-hazards and climate challenges along the Nile corridor", running for 24 months from January 2025. The Northern Lakes Observatory is NRIAG/ADMiR's contribution to KNIGHT's monitoring of wetlands and coastal lagoons.</p>
 
       <div class="group">
-        <h3 data-i18n="coord_h">Coordinator</h3>
-        <div class="logos">
-          <div class="tile"><img class="wide" src="assets/logos/ogs.png" alt="OGS — National Institute of Oceanography and Applied Geophysics (Italy)"></div>
-        </div>
-      </div>
-
-      <div class="group">
         <h3 data-i18n="partners_h">Partners</h3>
         <div class="logos">
+          <div class="tile"><img class="wide" src="assets/logos/ogs.png" alt="OGS — National Institute of Oceanography and Applied Geophysics (Italy)"></div>
           <div class="tile"><img src="assets/logos/nriag.png" alt="NRIAG — National Research Institute of Astronomy and Geophysics (Egypt)"></div>
           <div class="tile"><img class="wide" src="assets/logos/admir.png" alt="ADMiR — African Disaster Mitigation Research Center (Egypt)"></div>
           <div class="tile"><img src="assets/logos/damietta.png" alt="Damietta University (Egypt)"></div>
-          <div class="tile text" data-i18n="p_trieste">DIA – University of Trieste</div>
-          <div class="tile text" data-i18n="p_shoreline">Shoreline soc. coop.</div>
-          <div class="tile text" data-i18n="p_lignano">Municipality of Lignano Sabbiadoro</div>
+          <div class="tile"><img src="assets/logos/trieste.png" alt="DIA – Department of Engineering and Architecture, University of Trieste (Italy)"></div>
+          <div class="tile"><img class="wide" src="assets/logos/shoreline.png" alt="Shoreline soc. coop. (Italy)"></div>
+          <div class="tile named"><img src="assets/logos/lignano.png" alt="Coat of arms of the Municipality of Lignano Sabbiadoro (Italy)"><span data-i18n="p_lignano">Municipality of Lignano Sabbiadoro</span></div>
         </div>
+        <p class="credit"><span data-i18n="credit_lignano">Lignano Sabbiadoro coat of arms: drawing by MostEpic, Wikimedia Commons,</span>
+          <a href="https://commons.wikimedia.org/wiki/File:Lignano_Sabbiadoro-Stemma.svg" rel="noopener">CC BY-SA 4.0</a>.</p>
       </div>
 
       <div class="group">
@@ -244,12 +244,10 @@
     l_later: "قيد الدراسة",
     about_h: "عن مشروع نايت",
     about_p: "نايت (قاعدة معرفية لمواجهة المخاطر الجيولوجية لنهر النيل) مشروع تعاون إيطالي–مصري بعنوان «تعزيز القدرة على الصمود أمام المخاطر الجيولوجية والتحديات المناخية على امتداد ممر النيل»، مدته 24 شهرًا بدءًا من يناير 2025. ومرصد البحيرات الشمالية هو مساهمة المعهد القومي للبحوث الفلكية والجيوفيزيقية ومركز أدمير في رصد الأراضي الرطبة والبحيرات الساحلية ضمن المشروع.",
-    coord_h: "المنسّق",
     partners_h: "الشركاء",
     sponsor_h: "بدعم من",
-    p_trieste: "قسم الهندسة والعمارة – جامعة تريستي",
-    p_shoreline: "شركة شورلاين التعاونية",
     p_lignano: "بلدية لينيانو سابيادورو",
+    credit_lignano: "شعار بلدية لينيانو سابيادورو: رسم MostEpic، ويكيميديا كومنز،",
     copy: "© 2026 مشروع نايت",
     engine: "محرك التحليل: حابي (HAPI)"
   };
