@@ -35,6 +35,7 @@ ZONES_YAML = REPO_ROOT / "config" / "lake_zones.yaml"
 SERIES = {
     "landsat_open_water_area_km2", "open_water_area_km2", "s1_open_water_area_km2_ascending",
     "aquatic_vegetation_candidate_area_km2", "ndci", "fai", "turbidity_proxy", "wst_mean_c",
+    "landsat_turbidity_proxy", "landsat_fai", "landsat_aquatic_vegetation_candidate_area_km2",
 }
 _AUTH_EXEMPT = frozenset({"/healthz"})
 REALM = 'Basic realm="KNIGHT Northern Lakes Observatory"'

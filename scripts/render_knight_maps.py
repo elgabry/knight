@@ -31,6 +31,7 @@ CHLORO = ["#eef6f1", "#b6dcc4", "#6fb38f", "#2f7d63", "#0b4a3e"]
 SEDIMENT = ["#f7f4e9", "#e3c98f", "#c08a3e", "#8a5a1f", "#4d3210"]
 ALGAE = ["#f2f7e8", "#b9d98a", "#6fb045", "#2f7a2a", "#0f4417"]
 THERMAL = ["#fff1d6", "#fcc98a", "#f08f4f", "#c8502d", "#7f1d1d"]
+WATER = ["#eef4fa", "#b5d0e8", "#6ea3cf", "#2f6fa8", "#0d3d6e"]
 
 # Single-hue light->dark ramps (magnitude). Fixed scales, chosen from the observed Manzala value ranges (2026 percentiles).
 LAYERS = {
@@ -47,6 +48,25 @@ LAYERS = {
     "sentinel2_water_mndwi": {"kind": "mask", "colour": "#1f6fb5", "label": "water", "unit": "class"},
     "sentinel2_aquatic_vegetation_candidate": {"kind": "mask", "colour": "#3f8f2f",
                                                "label": "vegetation", "unit": "class"},
+    # Landsat 5/7/8/9 record (1984 onwards). Scales from the 1984-2026 Manzala percentiles (p1-p99).
+    "landsat_water_extent": {"kind": "mask", "colour": "#1f6fb5", "label": "water", "unit": "class"},
+    "landsat_turbidity_proxy": {"kind": "continuous", "vmin": 0.0, "vmax": 0.10, "palette": SEDIMENT,
+                                "label": "turbidity", "unit": "red reflectance (relative turbidity)"},
+    "landsat_fai_proxy": {"kind": "continuous", "vmin": -0.02, "vmax": 0.06, "palette": ALGAE,
+                          "label": "fai", "unit": "index (floating algae / vegetation)"},
+    "landsat_aquatic_vegetation_candidate": {"kind": "mask", "colour": "#3f8f2f",
+                                             "label": "vegetation", "unit": "class"},
+}
+
+# Decade products derived from the monthly Landsat water masks (scripts/build_change_maps.py).
+DERIVED = {
+    "landsat_water_occurrence": {"kind": "continuous", "vmin": 0.0, "vmax": 1.0, "palette": WATER,
+                                 "label": "occurrence", "unit": "fraction of observed months that were water",
+                                 "zero_transparent": True},  # never-water pixels stay basemap
+    "landsat_water_change": {"kind": "classes", "label": "change", "unit": "class", "classes": [
+        {"value": 1, "colour": "#9cc3e0", "label": "permanent_water"},
+        {"value": 2, "colour": "#c0502d", "label": "water_lost"},
+        {"value": 3, "colour": "#1d4f91", "label": "water_gained"}]},
 }
 
 
@@ -60,6 +80,12 @@ def colourise(values: np.ndarray, valid: np.ndarray, spec: dict) -> np.ndarray:
     if spec["kind"] == "rgb":
         scaled = np.clip((values - spec["vmin"]) / (spec["vmax"] - spec["vmin"]), 0, 1) ** spec["gamma"]
         rgba[..., :3] = (np.moveaxis(scaled, 0, -1) * 255).astype(np.uint8)
+    elif spec["kind"] == "classes":
+        for cls in spec["classes"]:
+            on = valid & (values[0] == cls["value"])
+            rgba[on, :3] = _rgb(cls["colour"]).astype(np.uint8)
+            rgba[on, 3] = 230
+        return rgba
     elif spec["kind"] == "mask":
         on = valid & (values[0] >= 0.5)
         rgba[on, :3] = _rgb(spec["colour"]).astype(np.uint8)
@@ -71,7 +97,8 @@ def colourise(values: np.ndarray, valid: np.ndarray, spec: dict) -> np.ndarray:
         low = np.floor(t).astype(int).clip(0, len(stops) - 2)
         frac = (t - low)[..., None]
         rgba[..., :3] = (stops[low] * (1 - frac) + stops[low + 1] * frac).astype(np.uint8)
-    rgba[..., 3] = np.where(valid, 235, 0)
+    shown = valid & (values[0] > 0) if spec.get("zero_transparent") else valid
+    rgba[..., 3] = np.where(shown, 235, 0)
     return rgba
 
 
@@ -103,11 +130,53 @@ def render(path: str, spec: dict, max_width: int) -> tuple[Image.Image, list[lis
     return image, [[w, n], [e, n], [e, s], [w, s]]
 
 
+def save(image: Image.Image, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # 256-colour palette PNG (alpha kept): ~5x smaller, visually identical at web zoom.
+    image.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(target, optimize=True)
+
+
+def render_derived(lake: str, max_width: int, manifest: dict) -> None:
+    """Decade occurrence + first-vs-last change maps; each entry is a period, not a month."""
+    folder = ROOT / "data" / "derived" / lake
+    summary_path = folder / "change_summary.json"
+    if not summary_path.exists():
+        return
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    periods = [("landsat_water_occurrence", label, info["file"], info) for label, info in summary["decades"].items()]
+    if "change" in summary:
+        change = summary["change"]
+        periods.append(("landsat_water_change", f"{change['from']} → {change['to']}", change["file"], change))
+    for layer_id, label, name, info in periods:
+        spec = DERIVED[layer_id]
+        image, corners = render(str(folder / name), spec, max_width)
+        slug = label.replace(" → ", "_to_")
+        target = OUT / lake / layer_id / f"{slug}.png"
+        save(image, target)
+        layer = manifest["layers"].setdefault(layer_id, {**spec, "min_valid_months": summary["min_valid_months"],
+                                                         "months": []})
+        layer["months"].append({"month": slug, "label": label, "file": f"{lake}/{layer_id}/{slug}.png",
+                                "corners": corners, "valid_fraction": None, "status": "DERIVED",
+                                "source_dataset": "LANDSAT_COLLECTION_2_LEVEL_2",
+                                "processing_version": "knight-water-occurrence-1", "summary": info})
+        print(f"{layer_id:40s} {label}  {target.stat().st_size // 1024} kB")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lake", default="manzala")
     parser.add_argument("--max-width", type=int, default=1600)
+    parser.add_argument("--derived-only", action="store_true",
+                        help="re-render only the decade maps into the existing manifest")
     args = parser.parse_args()
+    if args.derived_only:
+        path = OUT / args.lake / "manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        for layer_id in DERIVED:
+            manifest["layers"].pop(layer_id, None)
+        render_derived(args.lake, args.max_width, manifest)
+        path.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+        return 0
 
     conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
@@ -132,9 +201,7 @@ def main() -> int:
         month = str(asset["period_start"])[:7]
         image, corners = render(asset["asset_uri"], spec, args.max_width)
         target = OUT / args.lake / asset["layer_id"] / f"{month}.png"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        # 256-colour palette PNG (alpha kept): ~5x smaller, visually identical at web zoom.
-        image.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(target, optimize=True)
+        save(image, target)
         layer = manifest["layers"].setdefault(asset["layer_id"], {
             **{k: v for k, v in spec.items() if k != "gamma"}, "months": []})
         layer["months"].append({
@@ -144,6 +211,7 @@ def main() -> int:
             "processing_version": asset["processing_version"], "processing_method": asset["processing_method"],
         })
         print(f"{asset['layer_id']:40s} {month}  {image.width}x{image.height}  {target.stat().st_size // 1024} kB")
+    render_derived(args.lake, args.max_width, manifest)
     (OUT / args.lake).mkdir(parents=True, exist_ok=True)
     boundary = conn.execute(
         """SELECT geometry_role, source_version, path, area_km2 FROM lake_geometry
