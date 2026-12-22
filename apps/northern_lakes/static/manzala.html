@@ -148,7 +148,7 @@ const T = {
       sentinel2_turbidity_proxy: "Turbidity indicator (Sentinel-2)", sentinel2_fai_proxy: "Floating algae / vegetation FAI (Sentinel-2)",
       sentinel2_water_mndwi: "Open water (Sentinel-2)", sentinel2_aquatic_vegetation_candidate: "Aquatic vegetation candidate (Sentinel-2)",
       landsat_wst: "Water-surface temperature (Landsat)",
-      landsat_water_extent: "Open water (Landsat, since 1984)", landsat_turbidity_proxy: "Turbidity indicator (Landsat)",
+      landsat_water_extent: "Open water (Landsat)", landsat_turbidity_proxy: "Turbidity indicator (Landsat)",
       landsat_fai_proxy: "Floating algae / vegetation FAI (Landsat)", landsat_aquatic_vegetation_candidate: "Aquatic vegetation candidate (Landsat)",
       landsat_water_occurrence: "Water occurrence by decade (Landsat)", landsat_water_change: "Water change, 1980s → 2020s (Landsat)" },
     classes: { permanent_water: "Water in both", water_lost: "Water lost", water_gained: "Water gained" },
@@ -181,7 +181,7 @@ const T = {
       sentinel2_turbidity_proxy: "مؤشر العكارة (سنتينل-2)", sentinel2_fai_proxy: "الطحالب والنباتات الطافية FAI (سنتينل-2)",
       sentinel2_water_mndwi: "المسطح المائي المفتوح (سنتينل-2)", sentinel2_aquatic_vegetation_candidate: "نباتات مائية محتملة (سنتينل-2)",
       landsat_wst: "درجة حرارة سطح الماء (لاندسات)",
-      landsat_water_extent: "المسطح المائي (لاندسات، منذ 1984)", landsat_turbidity_proxy: "مؤشر العكارة (لاندسات)",
+      landsat_water_extent: "المسطح المائي (لاندسات)", landsat_turbidity_proxy: "مؤشر العكارة (لاندسات)",
       landsat_fai_proxy: "الطحالب والنباتات الطافية FAI (لاندسات)", landsat_aquatic_vegetation_candidate: "نباتات مائية محتملة (لاندسات)",
       landsat_water_occurrence: "تكرار وجود المياه حسب العقد (لاندسات)", landsat_water_change: "تغير المسطح المائي، الثمانينيات ← العشرينيات (لاندسات)" },
     classes: { permanent_water: "ماء في الفترتين", water_lost: "مياه مفقودة", water_gained: "مياه مكتسبة" },
@@ -214,8 +214,8 @@ const DIGITS = { open_water_area_km2: 0, landsat_open_water_area_km2: 0, aquatic
   landsat_turbidity_proxy: 4, landsat_fai: 4, landsat_aquatic_vegetation_candidate_area_km2: 1 };
 const COVER = 0.9;  // below this valid-pixel fraction a month is partial, never lake-wide
 const SOURCES = { "COPERNICUS/S2_SR_HARMONIZED": "Sentinel-2 L2A", "LANDSAT_COLLECTION_2_LEVEL_2": "Landsat C2 L2" };
-const LAYER_ORDER = ["sentinel2_true_colour", "sentinel2_ndci_proxy", "sentinel2_turbidity_proxy", "sentinel2_fai_proxy", "sentinel2_water_mndwi", "sentinel2_aquatic_vegetation_candidate",
-  "landsat_water_extent", "landsat_wst", "landsat_turbidity_proxy", "landsat_fai_proxy", "landsat_aquatic_vegetation_candidate",
+const LAYER_ORDER = ["landsat_water_extent", "sentinel2_true_colour", "sentinel2_ndci_proxy", "sentinel2_turbidity_proxy", "sentinel2_fai_proxy", "sentinel2_water_mndwi", "sentinel2_aquatic_vegetation_candidate",
+  "landsat_wst", "landsat_turbidity_proxy", "landsat_fai_proxy", "landsat_aquatic_vegetation_candidate",
   "landsat_water_occurrence", "landsat_water_change"];
 
 let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("knight_lang") || "en";
@@ -278,8 +278,14 @@ function setupMap() {
 }
 function populateLayerControls() {
   const layers = LAYER_ORDER.filter((l) => manifest.layers[l]);
-  const cur = $("layer").value || "sentinel2_ndci_proxy";
-  $("layer").innerHTML = layers.map((l) => `<option value="${l}">${t().layers[l]}</option>`).join("");
+  const cur = $("layer").value || "landsat_water_extent";
+  const span = (l) => {  // year range actually available for this layer
+    const ms = manifest.layers[l].months; if (ms[0].label) return "";
+    const a = ms[0].month.slice(0, 4), b = ms[ms.length - 1].month.slice(0, 4);
+    const n = (y) => Number(y).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { useGrouping: false });
+    return " · " + (a === b ? n(a) : `${n(a)}–${n(b)}`);
+  };
+  $("layer").innerHTML = layers.map((l) => `<option value="${l}">${t().layers[l]}${span(l)}</option>`).join("");
   $("layer").value = layers.includes(cur) ? cur : layers[0];
   populateMonths();
 }

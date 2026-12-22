@@ -166,6 +166,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lake", default="manzala")
     parser.add_argument("--max-width", type=int, default=1600)
+    parser.add_argument("--incremental", action="store_true",
+                        help="reuse an existing PNG when its manifest entry has the same file, processing "
+                             "version and valid fraction; render only new or changed layer-months")
     parser.add_argument("--derived-only", action="store_true",
                         help="re-render only the decade maps into the existing manifest")
     args = parser.parse_args()
@@ -192,6 +195,13 @@ def main() -> int:
     for asset in assets:
         latest[(asset["layer_id"], str(asset["period_start"])[:7])] = asset
     assets = list(latest.values())
+    previous = {}
+    old_path = OUT / args.lake / "manifest.json"
+    if args.incremental and old_path.exists():
+        for layer in json.loads(old_path.read_text(encoding="utf-8"))["layers"].values():
+            for entry in layer["months"]:
+                previous[entry["file"]] = entry
+    reused = 0
     manifest = {"lake_id": args.lake, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "projection": "EPSG:3857 image, corners in EPSG:4326", "layers": {}}
     for asset in assets:
@@ -199,8 +209,15 @@ def main() -> int:
         if spec is None or not Path(asset["asset_uri"]).exists():
             continue
         month = str(asset["period_start"])[:7]
-        image, corners = render(asset["asset_uri"], spec, args.max_width)
         target = OUT / args.lake / asset["layer_id"] / f"{month}.png"
+        old = previous.get(f"{args.lake}/{asset['layer_id']}/{month}.png")
+        if (old and target.exists() and old["processing_version"] == asset["processing_version"]
+                and old["valid_fraction"] == asset["valid_fraction"] and old["status"] == asset["status"]):
+            manifest["layers"].setdefault(asset["layer_id"], {
+                **{k: v for k, v in spec.items() if k != "gamma"}, "months": []})["months"].append(old)
+            reused += 1
+            continue
+        image, corners = render(asset["asset_uri"], spec, args.max_width)
         save(image, target)
         layer = manifest["layers"].setdefault(asset["layer_id"], {
             **{k: v for k, v in spec.items() if k != "gamma"}, "months": []})
@@ -211,6 +228,7 @@ def main() -> int:
             "processing_version": asset["processing_version"], "processing_method": asset["processing_method"],
         })
         print(f"{asset['layer_id']:40s} {month}  {image.width}x{image.height}  {target.stat().st_size // 1024} kB")
+    print(f"reused {reused} unchanged images")
     render_derived(args.lake, args.max_width, manifest)
     (OUT / args.lake).mkdir(parents=True, exist_ok=True)
     boundary = conn.execute(
