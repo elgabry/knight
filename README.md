@@ -48,7 +48,7 @@ legacy/        the earlier KNIGHT shoreline / water-quality toolkit (Jan 2026), 
 ## Licence
 
 - **Software** (this repository): MIT. See [LICENSE](LICENSE).
-- **Published data products** (maps, time series, CSV downloads): © NRIAG / ADMiR, KNIGHT project,
+- **Published data products** (maps, time series, CSV downloads): © KNIGHT project,
   [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Commercial use needs written
   permission from ADMiR (admir@africa-admir.org).
 - **Source satellite data** keep their own terms, and their notices must travel with the products:
