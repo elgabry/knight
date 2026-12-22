@@ -74,6 +74,7 @@
   }
   .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
   .card p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+  .muted-inline { color: var(--muted); font-size: 0.92rem; margin-inline-start: 14px; }
   .card .bar { width: 36px; height: 4px; border-radius: 2px; background: var(--lagoon); margin-bottom: 14px; }
   .card:nth-child(2) .bar { background: var(--reed); }
   .card:nth-child(3) .bar { background: #b5763a; }
@@ -204,6 +205,29 @@
       </div>
     </div>
   </section>
+
+  <section id="licence">
+    <div class="wrap">
+      <h2 data-i18n="lic_h">Data licence and reuse</h2>
+      <p class="about" data-i18n="lic_intro">The observatory is built entirely on open satellite data. KNIGHT's own products may be reused for non-commercial purposes with credit; the original satellite data stay open under their providers' terms.</p>
+      <div class="grid" style="margin-top:18px">
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="l1_h">KNIGHT products · CC&nbsp;BY-NC&nbsp;4.0</h3>
+          <p data-i18n="l1_p">Maps, time series and CSV downloads are © NRIAG / ADMiR, KNIGHT project. Reuse, share and adapt them for non-commercial purposes with credit. Commercial use needs written permission from ADMiR.</p></div>
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="l2_h">Copernicus Sentinel (European Union)</h3>
+          <p data-i18n="l2_p">Sentinel-2 and Sentinel-1 data are free, full and open under the Copernicus data policy. Notice: "Contains modified Copernicus Sentinel data".</p></div>
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="l3_h">Landsat (USGS)</h3>
+          <p data-i18n="l3_p">Landsat 5, 7, 8 and 9 Collection 2 Level-2 data, 1984 onwards, are public domain. Credit: "Landsat data courtesy of the U.S. Geological Survey".</p></div>
+        <div class="card"><div class="bar"></div>
+          <h3 data-i18n="l4_h">Processing</h3>
+          <p data-i18n="l4_p">Processed on Google Earth Engine under a registered non-commercial research project, with the open-source HAPI engine (MIT).</p></div>
+      </div>
+      <p style="margin-top:18px"><a href="terms.html" data-i18n="l_more">Read the full data licence and terms of use →</a>
+        <span class="muted-inline" data-i18n="l_contact">Permissions: admir@africa-admir.org</span></p>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -248,6 +272,18 @@
     copy: "© 2026 مشروع نايت",
     engine: "محرك التحليل: حابي (HAPI)",
     terms: "ترخيص البيانات وشروط الاستخدام",
+    lic_h: "ترخيص البيانات وإعادة الاستخدام",
+    lic_intro: "يعتمد المرصد بالكامل على بيانات أقمار صناعية مفتوحة. يجوز إعادة استخدام منتجات نايت لأغراض غير تجارية مع نسبها إلى المشروع، وتظل بيانات الأقمار الصناعية الأصلية مفتوحة وفق شروط مزوديها.",
+    l1_h: "منتجات نايت · ⁨CC BY-NC 4.0⁩",
+    l1_p: "الخرائط والسلاسل الزمنية وملفات CSV محفوظة الحقوق للمعهد القومي للبحوث الفلكية والجيوفيزيقية / مركز أدمير، مشروع نايت. يجوز استخدامها ومشاركتها وتعديلها لأغراض غير تجارية مع النسب، ويتطلب الاستخدام التجاري إذنًا كتابيًا من مركز أدمير.",
+    l2_h: "كوبرنيكوس سنتينل (الاتحاد الأوروبي)",
+    l2_p: "بيانات سنتينل-2 وسنتينل-1 متاحة مجانًا وبصورة كاملة ومفتوحة وفق سياسة بيانات كوبرنيكوس. الإشعار: «⁨Contains modified Copernicus Sentinel data⁩».",
+    l3_h: "لاندسات (هيئة المساحة الجيولوجية الأمريكية)",
+    l3_p: "بيانات لاندسات 5 و7 و8 و9 (المجموعة الثانية، المستوى الثاني) منذ 1984 ملكية عامة. النسب: «⁨Landsat data courtesy of the U.S. Geological Survey⁩».",
+    l4_h: "المعالجة",
+    l4_p: "تُعالَج البيانات على منصة Google Earth Engine ضمن مشروع بحثي مسجل للاستخدام غير التجاري، باستخدام محرك التحليل مفتوح المصدر «حابي» (رخصة MIT).",
+    l_more: "← اقرأ ترخيص البيانات وشروط الاستخدام كاملة",
+    l_contact: "طلبات الإذن: admir@africa-admir.org",
     lic: "المنتجات مرخّصة CC BY-NC 4.0 · تحتوي على بيانات كوبرنيكوس سنتينل معدّلة · بيانات لاندسات بإذن من هيئة المساحة الجيولوجية الأمريكية"
   };
   var nodes = document.querySelectorAll("[data-i18n]");
