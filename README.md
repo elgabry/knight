@@ -47,8 +47,16 @@ legacy/        the earlier KNIGHT shoreline / water-quality toolkit (Jan 2026), 
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Third-party data keep their own licences (listed in the verification
-report).
+- **Software** (this repository): MIT. See [LICENSE](LICENSE).
+- **Published data products** (maps, time series, CSV downloads): © NRIAG / ADMiR, KNIGHT project,
+  [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Commercial use needs written
+  permission from ADMiR (admir@africa-admir.org).
+- **Source satellite data** keep their own terms, and their notices must travel with the products:
+  "Contains modified Copernicus Sentinel data 2015–<year>" (Copernicus data policy, free, full and
+  open) and "Landsat Collection 2 Level-2 data courtesy of the U.S. Geological Survey" (public domain).
+
+The full bilingual terms are served by the site at `terms.html`
+([apps/northern_lakes/static/terms.html](apps/northern_lakes/static/terms.html)).
 
 ## Running the observatory (Phase 1: Lake Manzala)
 

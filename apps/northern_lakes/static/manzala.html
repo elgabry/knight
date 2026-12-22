@@ -60,6 +60,7 @@
   .notes li { margin: 4px 0; }
   footer { border-top: 1px solid var(--line); background: #fff; margin-top: 40px; }
   footer .bar { justify-content: space-between; color: var(--muted); font-size: 0.85rem; }
+  footer .bar.lic { padding-top: 0; }
   [dir=rtl] .ramp { transform: scaleX(-1); }
   @media (max-width: 600px) { .charts { grid-template-columns: 1fr; } #map { height: 380px; } }
 </style>
@@ -115,6 +116,9 @@
 <footer><div class="bar">
   <span data-i18n="foot">© 2026 KNIGHT project · NRIAG / ADMiR</span>
   <span id="engine"></span>
+</div><div class="bar lic">
+  <span><a href="terms.html" data-i18n="terms">Data licence and terms of use</a> ·
+  <span data-i18n="lic">Products licensed CC BY-NC 4.0 · Contains modified Copernicus Sentinel data · Landsat Collection 2 data courtesy of the U.S. Geological Survey</span></span>
 </div></footer>
 <div class="tip" id="tip"></div>
 
@@ -135,6 +139,8 @@ const AR = {
   n8: "متوسطات درجة حرارة سطح الماء الشهرية خارج المدى 5–40 °م غير ممكنة فيزيائيًا لهذه البحيرة، لذا تُحجب من المنحنى وتُدرج في جدوله للمراجعة دون حذفها.",
   n9: "خرائط العقود: تكرار وجود المياه هو نسبة الأشهر المرصودة التي كان فيها البكسل ماءً، ويُعرض فقط حيث رُصد البكسل في 12 شهرًا على الأقل خلال العقد. وتقارن خريطة التغير بين العقد الأول والأخير (ماء في نصف الأشهر المرصودة على الأقل).",
   n6: "العلامات المفرغة أشهر لم يظهر فيها إلا جزء من البحيرة بسبب السحب أو حدود مسار القمر الصناعي (أقل من 90% بكسلات صالحة). تُعرض ولكنها لا تُوصل بالخط ولا تُستخدم في الأرقام الرئيسية.",
+  terms: "ترخيص البيانات وشروط الاستخدام",
+  lic: "المنتجات مرخّصة CC BY-NC 4.0 · تحتوي على بيانات كوبرنيكوس سنتينل معدّلة · بيانات لاندسات بإذن من هيئة المساحة الجيولوجية الأمريكية",
   foot: "© 2026 مشروع نايت · المعهد القومي للبحوث الفلكية والجيوفيزيقية / مركز أدمير",
 };
 const T = {
@@ -443,7 +449,12 @@ function renderCharts() {
     card.querySelector(".csv").onclick = () => {
       const src = seriesFor(v);
       const rows = (src?.series || []).map((r) => [r.observation_time.slice(0, 7), r.value ?? "", r.unit ?? "", r.valid_fraction ?? "", r.quality_state ?? "", r.period_status ?? "", r.source_dataset ?? "", r.processing_version ?? ""].join(","));
-      const blob = new Blob(["month,value,unit,valid_fraction,quality_state,period_status,source_dataset,processing_version\n" + rows.join("\n") + "\n"], { type: "text/csv" });
+      const yr = new Date().getFullYear();
+      const header = `# KNIGHT Egypt Northern Lakes Observatory, NRIAG / ADMiR - Lake Manzala ${v}\n` +
+        `# Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) - terms: ${new URL("terms.html", location.href).href}\n` +
+        `# Contains modified Copernicus Sentinel data 2015-${yr}. Landsat Collection 2 Level-2 data courtesy of the U.S. Geological Survey.\n` +
+        `# Provisional satellite-derived values; indices are relative indicators; empty value = no valid observation (never interpolated).\n`;
+      const blob = new Blob([header + "month,value,unit,valid_fraction,quality_state,period_status,source_dataset,processing_version\n" + rows.join("\n") + "\n"], { type: "text/csv" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `manzala_${v}.csv`; a.click();
     };
   });
