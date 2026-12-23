@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KNIGHT · Egypt Northern Lakes Observatory</title>
+<title>KNIGHT</title>
 <meta name="robots" content="noindex">
 <style>
   :root {
@@ -299,8 +299,6 @@
     });
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.title = lang === "ar" ? "نايت · مرصد البحيرات الشمالية في مصر"
-                                   : "KNIGHT · Egypt Northern Lakes Observatory";
     btn.textContent = lang === "ar" ? "English" : "العربية";
     btn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
     try { localStorage.setItem("knight_lang", lang); } catch (e) {}
