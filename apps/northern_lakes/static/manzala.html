@@ -110,6 +110,7 @@
     <li data-i18n="n7">Landsat turbidity, FAI and vegetation cover 1984–2016 (Landsat 5 and 7). They are not harmonised across Landsat sensors or with Sentinel-2: compare within one record, not across them.</li>
     <li data-i18n="n8">Monthly water-surface temperatures outside 5–40 °C are physically implausible for the lake. They are withheld from the chart and listed in its table for review, not deleted.</li>
     <li data-i18n="n9">Decade maps: water occurrence is the share of observed months in which a pixel was water, shown only where a pixel was observed in at least 12 months of that decade. The change map compares the first and last decades (water in at least half of the observed months).</li>
+    <li data-i18n="n10">Sentinel-2 months from August 2015 to March 2017 use top-of-atmosphere (Level-1C) data, because atmospherically corrected (Level-2A) data start in April 2017. Water area is little affected, but NDCI and turbidity from these months read differently and should not be compared directly with later months.</li>
   </ul>
 </main>
 
@@ -138,6 +139,7 @@ const AR = {
   n7: "تغطي مؤشرات العكارة وFAI والنباتات من لاندسات الفترة 1984–2016 (لاندسات 5 و7). لم تُوحَّد بين مستشعرات لاندسات ولا مع سنتينل-2، لذا تُقارن القيم داخل السجل الواحد فقط.",
   n8: "متوسطات درجة حرارة سطح الماء الشهرية خارج المدى 5–40 °م غير ممكنة فيزيائيًا لهذه البحيرة، لذا تُحجب من المنحنى وتُدرج في جدوله للمراجعة دون حذفها.",
   n9: "خرائط العقود: تكرار وجود المياه هو نسبة الأشهر المرصودة التي كان فيها البكسل ماءً، ويُعرض فقط حيث رُصد البكسل في 12 شهرًا على الأقل خلال العقد. وتقارن خريطة التغير بين العقد الأول والأخير (ماء في نصف الأشهر المرصودة على الأقل).",
+  n10: "تستخدم أشهر سنتينل-2 من أغسطس 2015 إلى مارس 2017 بيانات قمة الغلاف الجوي (⁨Level-1C⁩)، لأن البيانات المصححة جويًا (⁨Level-2A⁩) تبدأ في أبريل 2017. تتأثر مساحة المياه قليلًا، أما قيم NDCI والعكارة في هذه الأشهر فتختلف قراءتها ولا تُقارن مباشرة بالأشهر اللاحقة.",
   n6: "العلامات المفرغة أشهر لم يظهر فيها إلا جزء من البحيرة بسبب السحب أو حدود مسار القمر الصناعي (أقل من 90% بكسلات صالحة). تُعرض ولكنها لا تُوصل بالخط ولا تُستخدم في الأرقام الرئيسية.",
   terms: "ترخيص البيانات وشروط الاستخدام",
   lic: "المنتجات مرخّصة CC BY-NC 4.0 · تحتوي على بيانات كوبرنيكوس سنتينل معدّلة · بيانات لاندسات بإذن من هيئة المساحة الجيولوجية الأمريكية",
